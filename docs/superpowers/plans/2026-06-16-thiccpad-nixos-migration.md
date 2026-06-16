@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Turn this single-host NVIDIA/UEFI desktop config into a multi-host flake that boots and runs a lean Hyprland daily driver on a corebooted (SeaBIOS, legacy boot) ThinkPad X230, while leaving the original `larry-desktop` config untouched.
+**Goal:** Turn this single-host NVIDIA/UEFI desktop config into a multi-host flake that boots and runs a lean Hyprland daily driver on a corebooted (SeaBIOS, legacy boot) ThinkPad X230, while relocating the original `larry-desktop` config into `hosts/larry-desktop/` (content preserved, imports fixed).
 
-**Architecture:** Add a new `thiccpad` host in `hosts/thiccpad/` plus a shared, parametrized `modules/common.nix`, both reusing the existing `home/` user modules. The original root files (`configuration.nix`, `home.nix`, etc.) stay in place and continue to define `larry-desktop`. Host differences (bootloader, GPU, power, locale) live only in each host file; shared system/home config lives in `modules/common.nix` and the unchanged `home/` leaves.
+**Architecture:** A new `thiccpad` host in `hosts/thiccpad/` plus a shared, parametrized `modules/common.nix`, both reusing the existing `home/` user modules. The original config moves into `hosts/larry-desktop/` with its relative imports re-pointed; the shared `sddm.nix` moves to `modules/`. Host differences (bootloader, GPU, power, locale) live only in each host file; shared system/home config lives in `modules/common.nix` and the unchanged `home/` leaves.
 
 **Tech Stack:** NixOS 25.05 (flakes), home-manager 25.05, Hyprland, Catppuccin, GRUB (legacy/BIOS), Intel i915 + i965 VAAPI, TLP.
 
@@ -24,30 +24,40 @@
 
 ## File Structure
 
-**New files:**
-- `hosts/thiccpad/configuration.nix` — X230 host specifics: GRUB-legacy bootloader, Intel graphics, TLP power, timezone, swap, firewall.
-- `hosts/thiccpad/hardware-configuration.nix` — generated **on the ThinkPad**, pasted in.
-- `modules/common.nix` — shared system + home-manager wiring, parametrized by `username` and `hostname`.
+**Target layout after this plan:**
+```
+flake.nix
+hosts/
+  thiccpad/
+    configuration.nix            # NEW: GRUB-legacy, Intel gfx, TLP, timezone, swap
+    hardware-configuration.nix   # NEW: generated on the ThinkPad
+  larry-desktop/                 # MOVED from repo root, imports fixed
+    configuration.nix
+    hardware-configuration.nix
+    home.nix
+    system-packages.nix
+    mounts.nix
+    ollama.nix
+modules/
+  common.nix                     # NEW: shared system + home-manager wiring
+  sddm.nix                       # MOVED from root (shared by both hosts)
+home/                            # SHARED leaves (unchanged except packages.nix)
+theme/ hyprlock/ swww/ wallpapers/ dev-templates/   # SHARED, unchanged
+```
 
-**Modified files:**
-- `flake.nix` — add `nixosConfigurations.thiccpad`; keep `larry-desktop` pointing at the untouched root files.
-- `home/packages.nix` — make gaming/GPU-monitor packages host-conditional, defaulting to the desktop set so `larry-desktop` behavior is unchanged.
-
-**Untouched (define `larry-desktop`):** root `configuration.nix`, `home.nix`, `system-packages.nix`, `mounts.nix`, `ollama.nix`, `hardware-configuration.nix`.
-
-**Shared leaves reused by both hosts (unchanged):** everything in `home/` (except the conditional edit to `packages.nix`), `sddm.nix`, `theme/`, `hyprlock/`, `swww/`, `wallpapers/`, `dev-templates/`.
+**Modified files:** `flake.nix`; `home/packages.nix` (host-conditional gaming/GPU-monitor, default preserves `larry-desktop`); `hosts/larry-desktop/configuration.nix` + `hosts/larry-desktop/home.nix` (import-path fixes only).
 
 ---
 
 ## Phase 0 — Repo setup (DONE)
 
-- [x] Renamed `origin`→`upstream`, created private `github.com/itma96/nixos-config`, pushed `main`, configured `gh auth setup-git`. Spec committed (`9ebaa5a`).
+- [x] Renamed `origin`→`upstream`, created private `github.com/itma96/nixos-config`, pushed `main`, configured `gh auth setup-git`. Spec committed.
 
 ---
 
 ## Task 1: Gather ThinkPad hardware facts (USER action)
 
-**Files:** none (information gathering). Unblocks Tasks 5, 6.
+**Files:** none (information gathering). Unblocks Tasks 6, 7.
 
 - [ ] **Step 1: Clone your repo on the ThinkPad**
 
@@ -75,7 +85,7 @@ Run on the ThinkPad and report both files verbatim:
 cat /etc/nixos/hardware-configuration.nix
 cat /etc/nixos/configuration.nix
 ```
-These tell us the exact `fileSystems`, whether a swap partition exists, and the installer's current bootloader settings.
+These reveal the exact `fileSystems`, whether a swap partition exists, and the installer's bootloader settings.
 
 - [ ] **Step 4: Report back**
 
@@ -83,7 +93,84 @@ Paste Steps 2–3 output into the session. No commit.
 
 ---
 
-## Task 2: Rewrite `flake.nix` for multi-host
+## Task 2: Relocate `larry-desktop` into `hosts/larry-desktop/`
+
+**Files:**
+- Move: root `configuration.nix`, `home.nix`, `system-packages.nix`, `mounts.nix`, `ollama.nix`, `hardware-configuration.nix` → `hosts/larry-desktop/`
+- Move: root `sddm.nix` → `modules/sddm.nix`
+- Modify: `hosts/larry-desktop/configuration.nix`, `hosts/larry-desktop/home.nix` (import paths only)
+
+- [ ] **Step 1: Create directories and move files with git**
+
+```bash
+mkdir -p hosts/larry-desktop modules
+git mv configuration.nix hosts/larry-desktop/configuration.nix
+git mv home.nix hosts/larry-desktop/home.nix
+git mv system-packages.nix hosts/larry-desktop/system-packages.nix
+git mv mounts.nix hosts/larry-desktop/mounts.nix
+git mv ollama.nix hosts/larry-desktop/ollama.nix
+git mv hardware-configuration.nix hosts/larry-desktop/hardware-configuration.nix
+git mv sddm.nix modules/sddm.nix
+```
+
+- [ ] **Step 2: Fix the `sddm` import in `hosts/larry-desktop/configuration.nix`**
+
+In its `imports` list, change:
+```nix
+    ./sddm.nix # SDDM display manager with Catppuccin theme
+```
+to:
+```nix
+    ../../modules/sddm.nix # SDDM display manager with Catppuccin theme
+```
+(All other imports — `./hardware-configuration.nix`, `./system-packages.nix`, `./mounts.nix`, `./home.nix`, and the commented `# ./ollama.nix` — stay as-is; those files moved alongside.)
+
+- [ ] **Step 3: Fix the home-module import paths in `hosts/larry-desktop/home.nix`**
+
+The home-manager `imports` list uses repo-root-relative paths that are now two levels up. Apply these literal replacements throughout the file:
+- `./home/` → `../../home/`
+- `./swww/` → `../../swww/`
+- `./hyprlock/` → `../../hyprlock/`
+
+After editing, the list reads (catppuccin module line unchanged):
+```nix
+      catppuccin.homeModules.catppuccin
+      ../../home/hyprland.nix
+      ../../home/waybar.nix
+      ../../home/wofi.nix
+      ../../home/wlogout.nix
+      ../../swww/swww.nix
+      ../../hyprlock/hyprlock.nix
+      ../../home/packages.nix
+      # ../../home/python.nix
+      ../../home/cli-tools.nix
+      ../../home/browsers.nix
+      ../../home/vscode.nix
+      ../../home/neovim.nix
+      ../../home/kitty.nix
+      ../../home/1password.nix
+      ../../home/shell.nix
+      ../../home/git.nix
+      ../../home/scripts.nix
+      ../../home/direnv.nix
+      ../../home/environment.nix
+      ../../home/default-apps.nix
+      ../../home/service.nix
+      ../../home/gtk.nix
+```
+
+- [ ] **Step 4: Commit**
+
+```bash
+git add -A
+git commit -m "Relocate larry-desktop into hosts/larry-desktop; move sddm to modules; fix imports"
+```
+
+Note: `larry-desktop` is not wired into the flake until Task 3; its evaluation is verified only if/when someone builds it (out of scope here). The moves are content-preserving aside from the listed import-path edits.
+
+---
+
+## Task 3: Rewrite `flake.nix` for multi-host
 
 **Files:**
 - Modify: `flake.nix`
@@ -132,12 +219,12 @@ Paste Steps 2–3 output into the session. No commit.
           ];
         };
 
-        # --- Original desktop config: parked, untouched (NVIDIA/UEFI) ---
+        # --- Original desktop config: parked (NVIDIA/UEFI), relocated ---
         larry-desktop = nixpkgs.lib.nixosSystem {
           inherit system;
           specialArgs = { inherit inputs pkgs-unstable theme catppuccin; };
           modules = [
-            ./configuration.nix
+            ./hosts/larry-desktop/configuration.nix
             home-manager.nixosModules.home-manager
             catppuccin.nixosModules.catppuccin
           ];
@@ -149,20 +236,16 @@ Paste Steps 2–3 output into the session. No commit.
 
 Note: the original `nixConfig` CUDA binary-cache block is dropped (no CUDA on either active build path). If `larry-desktop`'s `ollama.nix` is ever enabled and built, re-add it then.
 
-- [ ] **Step 2: Verify (deferred to Task 8 build)**
-
-No local Nix; evaluation is checked during the Task 8 build on the ThinkPad.
-
-- [ ] **Step 3: Commit**
+- [ ] **Step 2: Commit**
 
 ```bash
 git add flake.nix
-git commit -m "flake: add thiccpad host alongside parked larry-desktop"
+git commit -m "flake: multi-host (thiccpad + relocated larry-desktop)"
 ```
 
 ---
 
-## Task 3: Create `modules/common.nix`
+## Task 4: Create `modules/common.nix`
 
 **Files:**
 - Create: `modules/common.nix`
@@ -175,7 +258,7 @@ git commit -m "flake: add thiccpad host alongside parked larry-desktop"
 
 {
   imports = [
-    ../sddm.nix   # SDDM display manager (shared, host-agnostic)
+    ./sddm.nix   # SDDM display manager (shared, host-agnostic)
   ];
 
   networking.hostName = hostname;
@@ -356,7 +439,7 @@ git commit -m "modules: add shared parametrized common.nix"
 
 ---
 
-## Task 4: Make `home/packages.nix` host-aware
+## Task 5: Make `home/packages.nix` host-aware
 
 **Files:**
 - Modify: `home/packages.nix`
@@ -380,18 +463,19 @@ in
 
 - [ ] **Step 2: Make the GPU monitor conditional**
 
-Replace this line in the "Core System Utilities" block:
+In the "Core System Utilities (Stable)" block, replace:
 ```nix
+      lm_sensors         # Hardware sensors
       nvtopPackages.nvidia # GPU monitoring for btop
+    ]) ++
 ```
 with:
 ```nix
+      lm_sensors         # Hardware sensors
     ]) ++
-    (with pkgs; lib.optionals isDesktop [ nvtopPackages.nvidia ]) ++  # desktop GPU monitor
+    (with pkgs; lib.optionals isDesktop [ nvtopPackages.nvidia ]) ++   # desktop GPU monitor
     (with pkgs; lib.optionals (!isDesktop) [ nvtopPackages.intel ]) ++ # laptop GPU monitor
-    (with pkgs; [
 ```
-(This splits the original `(with pkgs; [ ... ])` block; ensure the result is `libnotify pwvucontrol btop lm_sensors` in the first list, then the two conditional lists, then the File Manager block continues unchanged.)
 
 - [ ] **Step 3: Make the gaming block conditional**
 
@@ -400,29 +484,14 @@ Replace:
     # Gaming (Unstable - Latest Compatibility)
     (with pkgs-unstable; [
       steam              # Gaming platform
-      protonup-qt        # Proton version manager
-      gamemode           # Game performance optimization
-      gamescope          # Gaming compositor
-      vulkan-tools       # Graphics debugging tools
-      prismlauncher      # Minecraft launcher (maintained alternative)
-      wowup-cf           # World of Warcraft addon manager (CurseForge)
-      r2modman           # Thunderstore mod manager (Risk of Rain 2, Lethal Company, etc.)
-    ]) ++
 ```
 with:
 ```nix
     # Gaming (Unstable) - desktop only
     (with pkgs-unstable; lib.optionals isDesktop [
       steam              # Gaming platform
-      protonup-qt        # Proton version manager
-      gamemode           # Game performance optimization
-      gamescope          # Gaming compositor
-      vulkan-tools       # Graphics debugging tools
-      prismlauncher      # Minecraft launcher (maintained alternative)
-      wowup-cf           # World of Warcraft addon manager (CurseForge)
-      r2modman           # Thunderstore mod manager (Risk of Rain 2, Lethal Company, etc.)
-    ]) ++
 ```
+(The closing `]) ++` of that block is unchanged; only the opening line gains `lib.optionals isDesktop`.)
 
 - [ ] **Step 4: Commit**
 
@@ -433,7 +502,7 @@ git commit -m "home/packages: host-conditional gaming + GPU monitor (default pre
 
 ---
 
-## Task 5: Add `hosts/thiccpad/hardware-configuration.nix`
+## Task 6: Add `hosts/thiccpad/hardware-configuration.nix`
 
 **Files:**
 - Create: `hosts/thiccpad/hardware-configuration.nix`
@@ -442,11 +511,14 @@ Depends on Task 1 Step 3 output.
 
 - [ ] **Step 1: Create the file from the ThinkPad's generated config**
 
+```bash
+mkdir -p hosts/thiccpad
+```
 Paste the exact contents of the ThinkPad's `/etc/nixos/hardware-configuration.nix` (from Task 1) into `hosts/thiccpad/hardware-configuration.nix`, unmodified. It will contain the real `fileSystems."/"` UUID, any swap partition, and `boot.initrd.availableKernelModules` for this machine.
 
 - [ ] **Step 2: Note the swap situation**
 
-If the file contains a `swapDevices = [ ... ]` entry, the machine has a swap partition — Task 6 leaves swap to this file. If it has no swap, Task 6 adds a swapfile.
+If the file contains a `swapDevices = [ ... ]` entry, the machine has a swap partition — Task 7 leaves swap to this file. If it has no swap, Task 7 adds a swapfile.
 
 - [ ] **Step 3: Commit**
 
@@ -457,7 +529,7 @@ git commit -m "hosts/thiccpad: add hardware-configuration from ThinkPad"
 
 ---
 
-## Task 6: Create `hosts/thiccpad/configuration.nix`
+## Task 7: Create `hosts/thiccpad/configuration.nix`
 
 **Files:**
 - Create: `hosts/thiccpad/configuration.nix`
@@ -526,7 +598,7 @@ Depends on Task 1 (GRUB device, swap presence).
 }
 ```
 
-- [ ] **Step 2: Reconcile swap with Task 5**
+- [ ] **Step 2: Reconcile swap with Task 6**
 
 If `hosts/thiccpad/hardware-configuration.nix` already lists a `swapDevices` partition, remove the `swapDevices = [{ ... }];` block above to avoid a double definition.
 
@@ -539,7 +611,7 @@ git commit -m "hosts/thiccpad: add X230 host config (GRUB-legacy, Intel, TLP)"
 
 ---
 
-## Task 7: Push the scaffold
+## Task 8: Push the scaffold
 
 **Files:** none.
 
@@ -552,7 +624,7 @@ Expected: all commits land on `github.com/itma96/nixos-config`.
 
 ---
 
-## Task 8: First build on the ThinkPad (USER action, iterative)
+## Task 9: First build on the ThinkPad (USER action, iterative)
 
 **Files:** none (verification + fixups).
 
@@ -567,7 +639,7 @@ cd ~/nixos-config && git pull
 ```bash
 sudo nixos-rebuild build --flake .#thiccpad
 ```
-Expected: completes with no error and a `./result` symlink. **Report any error verbatim.** Claude fixes and you re-pull/rebuild before continuing.
+Expected: completes with no error and a `./result` symlink. **Report any error verbatim.** Claude fixes; you re-pull/rebuild before continuing.
 
 - [ ] **Step 3: Test activation (safe, no bootloader change)**
 
@@ -582,11 +654,11 @@ Expected: activates; SDDM may start. A reboot would fully revert this. **Report 
 sudo nixos-rebuild boot --flake .#thiccpad
 sudo reboot
 ```
-Expected: GRUB installs to the disk; on reboot the X230 boots the new system via SeaBIOS→GRUB. **Report whether it boots.** If it does not boot, recover by selecting the previous generation in GRUB (or boot a USB and re-run with a corrected `device`), then report.
+Expected: GRUB installs to the disk; on reboot the X230 boots via SeaBIOS→GRUB. **Report whether it boots.** If not, recover by selecting the previous generation in GRUB (or boot a USB and re-run with a corrected `device`), then report.
 
 ---
 
-## Task 9: Post-boot verification checklist (USER action)
+## Task 10: Post-boot verification checklist (USER action)
 
 **Files:** none.
 
@@ -594,38 +666,33 @@ Expected: GRUB installs to the disk; on reboot the X230 boots the new system via
 
 ```bash
 # Desktop: did you reach SDDM and log into Hyprland?  (visual confirm)
-# Network:
-nmcli device status
-# Audio (should list PipeWire sinks):
-wpctl status
-# Backlight keys / control:
-brightnessctl info
-# Battery charge thresholds applied:
-sudo tlp-stat -b | grep -i charge
-# Intel VAAPI working:
-nix-shell -p libva-utils --run vainfo 2>&1 | head -20
+nmcli device status                                  # network
+wpctl status                                          # audio sinks
+brightnessctl info                                    # backlight
+sudo tlp-stat -b | grep -i charge                     # battery thresholds (expect 75/80)
+nix-shell -p libva-utils --run vainfo 2>&1 | head -20 # Intel VAAPI
 ```
-Expected: Hyprland desktop loads; network device managed; audio sinks present; backlight controllable; charge thresholds show 75/80; `vainfo` reports the `i965`/iHD driver with H264 profiles. **Report anything that fails.**
+Expected: Hyprland loads; network managed; audio sinks present; backlight controllable; thresholds 75/80; `vainfo` reports `i965` with H264 profiles. **Report anything that fails.**
 
 ---
 
-## Task 10: Targeted fixups (Claude, iterative — apply only what Task 8/9 reports)
+## Task 11: Targeted fixups (Claude, iterative — apply only what Task 9/10 reports)
 
 **Files:** `hosts/thiccpad/configuration.nix` (most likely).
 
-Apply only the items the reports actually require; each is a concrete known remedy, not a placeholder.
+Apply only what the reports require; each is a concrete known remedy, not a placeholder.
 
-- [ ] **A: GRUB device wrong / install failed.** Symptom: `nixos-rebuild boot` errors installing GRUB, or machine won't boot. Fix: set `boot.loader.grub.device` to the correct whole-disk node from `lsblk` (e.g. `/dev/nvme0n1` or the actual SATA node), re-commit, re-`boot`.
+- [ ] **A: GRUB device wrong / install failed.** Set `boot.loader.grub.device` to the correct whole-disk node from `lsblk` (e.g. `/dev/nvme0n1`), re-commit, re-`boot`.
 
-- [ ] **B: Charge thresholds not applied.** Symptom: `tlp-stat -b` shows thresholds unset/unsupported. Fix: add the `acpi_call` kernel module so TLP can write thresholds:
+- [ ] **B: Charge thresholds not applied.** Add the `acpi_call` module so TLP can write thresholds:
 ```nix
   boot.extraModulePackages = [ config.boot.kernelPackages.acpi_call ];
   boot.kernelModules = [ "acpi_call" ];
 ```
 
-- [ ] **C: Double swap definition.** Symptom: build error about `swapDevices` defined twice. Fix: remove the `swapDevices` block from `hosts/thiccpad/configuration.nix` (the partition in `hardware-configuration.nix` wins).
+- [ ] **C: Double swap definition.** Remove the `swapDevices` block from `hosts/thiccpad/configuration.nix` (the partition in `hardware-configuration.nix` wins).
 
-- [ ] **D: VAAPI driver mismatch.** Symptom: `vainfo` fails to load `i965`. Fix: drop `environment.variables.LIBVA_DRIVER_NAME` (let it auto-select), or switch the package to `intel-media-driver` with `LIBVA_DRIVER_NAME = "iHD"`. Re-test `vainfo`.
+- [ ] **D: VAAPI driver mismatch.** Drop `environment.variables.LIBVA_DRIVER_NAME` (auto-select), or switch to `intel-media-driver` with `LIBVA_DRIVER_NAME = "iHD"`; re-test `vainfo`.
 
 - [ ] **E: Commit + push each fix**
 ```bash
@@ -634,17 +701,17 @@ git add -A && git commit -m "thiccpad: <fix>" && git push origin main
 
 ---
 
-## Task 11: Stabilize
+## Task 12: Stabilize
 
 **Files:** `docs/superpowers/specs/2026-06-16-thiccpad-nixos-migration-design.md`.
 
-- [ ] **Step 1: Tag the first working generation**
+- [ ] **Step 1: Promote the tested config**
 
-After Task 9 passes, on the ThinkPad confirm `sudo nixos-rebuild switch --flake .#thiccpad` (promote the tested config) succeeds.
+After Task 10 passes, on the ThinkPad run `sudo nixos-rebuild switch --flake .#thiccpad` and confirm success.
 
-- [ ] **Step 2: Update spec status**
+- [ ] **Step 2: Update spec status + push**
 
-Set the spec's `Status:` to `Phase 1–5 complete (daily driver booting)`; commit and push:
+Set the spec's `Status:` to `Phase 1–5 complete (daily driver booting)`; then:
 ```bash
 git add -A && git commit -m "docs: mark NixOS migration daily-driver milestone complete" && git push origin main
 ```
@@ -659,7 +726,8 @@ git add -A && git commit -m "docs: mark NixOS migration daily-driver milestone c
 
 ## Self-Review Notes
 
-- **Spec coverage:** multi-host (Tasks 2,3,6) ✓; fork topology (Phase 0) ✓; GRUB legacy (Task 6) ✓; NVIDIA removal — `thiccpad` simply never imports NVIDIA config, and Intel is added (Task 6) ✓; gaming/AI/NAS/printing excluded — `common.nix` omits them and `home/packages.nix` gates gaming (Tasks 3,4) ✓; TLP/power (Task 6) ✓; identity/locale (Tasks 2,3,6) ✓; larry-desktop preserved (left at root, Task 2) ✓; verification model (Tasks 8,9) ✓; coreboot deferred ✓.
-- **Deviation from spec layout:** `larry-desktop` kept at repo root (untouched) instead of moved to `hosts/larry-desktop/`; documented at top of plan.
-- **Type/name consistency:** `username`/`hostname` specialArgs are produced in `flake.nix` (Task 2) and consumed in `common.nix` (Task 3) and `home/packages.nix` `hostname` arg (Task 4) — names match.
+- **Spec coverage:** multi-host (Tasks 3,4,7) ✓; larry relocated + imports fixed (Task 2) ✓; sddm → modules (Task 2) ✓; fork topology (Phase 0) ✓; GRUB legacy (Task 7) ✓; NVIDIA removed — `thiccpad` never imports NVIDIA config, Intel added (Task 7) ✓; gaming/AI/NAS/printing excluded via `common.nix` + conditional `home/packages.nix` (Tasks 4,5) ✓; TLP/power (Task 7) ✓; identity/locale (Tasks 3,4,7) ✓; verification model (Tasks 9,10) ✓; coreboot deferred ✓.
+- **Type/name consistency:** `username`/`hostname` specialArgs produced in `flake.nix` (Task 3), consumed in `common.nix` (Task 4) and `home/packages.nix` `hostname` arg (Task 5) — names match. `isDesktop` defined and used within Task 5 only.
 - **External-fact placeholders:** `grub.device` and swap presence depend on Task 1 machine output; both have explicit confirm/adjust steps rather than guessed-final values.
+- **Import-path correctness:** larry moves down two levels → `../../` for `modules/`, `home/`, `swww/`, `hyprlock/`; sibling files (`hardware-configuration.nix`, `system-packages.nix`, `mounts.nix`, `home.nix`) keep `./` (Task 2).
+```

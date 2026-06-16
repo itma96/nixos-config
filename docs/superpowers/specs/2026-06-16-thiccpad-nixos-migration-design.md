@@ -50,8 +50,9 @@ options only.
   keeps booting unchanged.
 - **Identity/locale:** user `andrei`, hostname/flake `thiccpad`, timezone
   `Europe/Bucharest`, locale `en_GB.UTF-8`, keymap `us`.
-- **Keep `larry-desktop`** untouched under `hosts/` as a conflict-free anchor for
-  upstream merges (never built).
+- **Relocate `larry-desktop`** into `hosts/larry-desktop/` with only import-path
+  fixes (content otherwise preserved) as a low-conflict anchor for upstream
+  merges (never built). Shared `sddm.nix` moves to `modules/`.
 
 ## Target Repository Layout
 
@@ -62,14 +63,16 @@ hosts/
   thiccpad/
     configuration.nix           # X230: GRUB-legacy, Intel gfx, TLP, hostname, user
     hardware-configuration.nix  # generated ON the ThinkPad, pasted in
-  larry-desktop/
-    configuration.nix           # original, moved here untouched
-    hardware-configuration.nix  # original, untouched
+  larry-desktop/                # original config, moved here, import paths fixed
+    configuration.nix
+    hardware-configuration.nix
+    home.nix
+    system-packages.nix         # larry-specific (NAS/printing) — stays with larry
+    mounts.nix
+    ollama.nix
 modules/
-  common.nix                    # SHARED system config (see below)
-  home.nix                      # home-manager wiring, parametrized to host username
-  system-packages.nix           # shared system packages (trimmed)
-  sddm.nix                      # display manager
+  common.nix                    # SHARED system + home-manager wiring (parametrized)
+  sddm.nix                      # display manager (shared by both hosts)
 home/                           # SHARED home-manager user modules — largely unchanged
   hyprland.nix, waybar.nix, wofi.nix, kitty.nix, neovim.nix, vscode.nix, …
 theme/ hyprlock/ swww/ wallpapers/ dev-templates/   # SHARED assets — unchanged
@@ -196,5 +199,6 @@ change because it lives in the host file only.
 - Boots via SeaBIOS→GRUB legacy; reaches Hyprland via SDDM.
 - Networking, audio, backlight, and battery charge thresholds work.
 - No NVIDIA/gaming/AI/NAS/printer code remains in the thiccpad path.
-- `larry-desktop` host still evaluates (untouched) for clean upstream merges.
+- `larry-desktop` host still evaluates (relocated, import paths fixed) for clean
+  upstream merges.
 - coreboot phase documented and ready to execute independently.
