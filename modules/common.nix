@@ -1,0 +1,175 @@
+# modules/common.nix - Shared system + home-manager config, parametrized per host.
+{ config, pkgs, pkgs-unstable, theme, catppuccin, username, hostname, ... }:
+
+{
+  imports = [
+    ./sddm.nix   # SDDM display manager (shared, host-agnostic)
+  ];
+
+  networking.hostName = hostname;
+
+  # Networking
+  networking.networkmanager.enable = true;
+  networking.networkmanager.plugins = with pkgs; [
+    networkmanager-openvpn
+    networkmanager-openconnect
+  ];
+  networking.enableIPv6 = false;        # Prevent VPN leaks
+  networking.firewall.enable = true;    # Per-host ports added in host files
+
+  services.resolved.enable = true;
+  services.upower.enable = true;
+
+  # Locale (timezone is set per-host)
+  i18n.defaultLocale = "en_GB.UTF-8";
+  console.keyMap = "us";
+
+  # Audio via PipeWire
+  services.pulseaudio.enable = false;
+  security.rtkit.enable = true;
+  services.pipewire = {
+    enable = true;
+    alsa.enable = true;
+    alsa.support32Bit = true;
+    pulse.enable = true;
+  };
+
+  # User account (username comes from the flake)
+  users.users.${username} = {
+    isNormalUser = true;
+    description = username;
+    extraGroups = [ "networkmanager" "wheel" "video" ];
+    shell = pkgs.zsh;
+  };
+
+  programs.zsh.enable = true;
+  programs.ssh.startAgent = false;      # Using 1Password SSH agent
+
+  # Home Manager
+  home-manager = {
+    useGlobalPkgs = true;
+    useUserPackages = true;
+    backupFileExtension = "backup";
+    extraSpecialArgs = { inherit pkgs-unstable theme hostname; };
+    users.${username} = {
+      imports = [
+        catppuccin.homeModules.catppuccin
+        ../home/hyprland.nix
+        ../home/waybar.nix
+        ../home/wofi.nix
+        ../home/wlogout.nix
+        ../swww/swww.nix
+        ../hyprlock/hyprlock.nix
+        ../home/packages.nix
+        ../home/cli-tools.nix
+        ../home/browsers.nix
+        ../home/vscode.nix
+        ../home/neovim.nix
+        ../home/kitty.nix
+        ../home/1password.nix
+        ../home/shell.nix
+        ../home/git.nix
+        ../home/scripts.nix
+        ../home/direnv.nix
+        ../home/environment.nix
+        ../home/default-apps.nix
+        ../home/service.nix
+        ../home/gtk.nix
+      ];
+      catppuccin = {
+        enable = true;
+        flavor = "mocha";
+      };
+      home.stateVersion = "25.05";
+    };
+  };
+
+  # Nix configuration
+  nix.settings.trusted-users = [ "root" username ];
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings.download-buffer-size = 134217728;
+  nix.settings.keep-outputs = true;
+  nix.settings.keep-derivations = true;
+  nix.settings.auto-optimise-store = true;
+  nixpkgs.config.allowUnfree = true;
+
+  nix.gc = {
+    automatic = true;
+    dates = "daily";
+    options = "--delete-older-than 7d";   # Less aggressive than the desktop's 3d
+  };
+  systemd.user.services.nix-gc-user = {
+    description = "Nix Garbage Collector (User)";
+    script = "${pkgs.nix}/bin/nix-collect-garbage --delete-older-than 7d";
+    serviceConfig = { Type = "oneshot"; User = username; };
+  };
+  systemd.user.timers.nix-gc-user = {
+    description = "Nix Garbage Collection Timer (User)";
+    wantedBy = [ "timers.target" ];
+    timerConfig = { OnCalendar = "daily"; RandomizedDelaySec = "1800"; Persistent = true; };
+  };
+
+  system.autoUpgrade.enable = false;
+
+  # Hyprland (Wayland)
+  programs.hyprland.enable = true;
+  programs.hyprland.xwayland.enable = true;
+
+  xdg.portal = {
+    enable = true;
+    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+    config.common.default = "*";
+  };
+
+  security.pam.services.hyprlock = {};
+  services.gnome.gnome-keyring.enable = true;
+  security.pam.services.sddm.enableGnomeKeyring = true;
+
+  services.fstrim.enable = true;
+
+  # Shared graphics enablement (drivers chosen per-host)
+  hardware.graphics.enable = true;
+
+  # Lean system packages (no NAS/printing) + fonts
+  environment.systemPackages = with pkgs; [
+    wireguard-tools
+    networkmanagerapplet
+    podman
+    podman-tui
+    podman-compose
+    brightnessctl
+    git
+    wget
+    vim
+  ];
+  virtualisation.podman = {
+    enable = true;
+    dockerCompat = true;
+    defaultNetwork.settings.dns_enabled = true;
+  };
+
+  fonts = {
+    enableDefaultPackages = true;
+    fontconfig = {
+      enable = true;
+      antialias = true;
+      hinting = { enable = true; style = "slight"; };
+      subpixel = { rgba = "rgb"; lcdfilter = "default"; };
+      defaultFonts = {
+        monospace = [ "JetBrainsMono Nerd Font" "JetBrains Mono" ];
+        sansSerif = [ "Inter" "DejaVu Sans" ];
+        serif = [ "DejaVu Serif" ];
+      };
+    };
+    packages = with pkgs; [
+      inter
+      noto-fonts
+      noto-fonts-cjk-sans
+      noto-fonts-emoji
+      source-han-sans
+      source-han-serif
+    ];
+  };
+
+  system.stateVersion = "25.05";
+}
