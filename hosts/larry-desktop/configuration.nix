@@ -7,7 +7,7 @@
     ./system-packages.nix # System-wide packages
     ./mounts.nix # Filesystem mount configuration
     ./home.nix # Home-manager configuration
-    ./sddm.nix # SDDM display manager with Catppuccin theme
+    ../../modules/sddm.nix # SDDM display manager with Catppuccin theme
     # ./ollama.nix # Local AI model server (heavy build!)
   ];
 
