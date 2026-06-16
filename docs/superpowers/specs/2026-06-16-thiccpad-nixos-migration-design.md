@@ -116,7 +116,10 @@ theme/ hyprlock/ swww/ wallpapers/ dev-templates/   # SHARED assets — unchange
 - `services.tlp.enable` with battery charge thresholds (~start 75% / stop 80%).
 - `powerManagement.enable`, keep `fstrim`. Optional `thinkfan`. `brightnessctl`.
 
-**Phase 6 — coreboot reflash** *(decoupled, later — see below)*
+**Phase 6 — coreboot reflash** *(OUT of this implementation plan)*
+- Handled in a **dedicated separate session** against a separately-cloned
+  coreboot repo, not as part of the NixOS implementation plan. Retained below as
+  standalone **guidance** only.
 
 **Trim pass** (applied across phases): remove Minecraft firewall ports,
 `mounts.nix`, printer drivers + `avahi`; trim `system-packages.nix`
@@ -130,7 +133,27 @@ Edit in WSL → `git push` → on the ThinkPad `git pull` →
 `nixos-generate-config` and paste its `hardware-configuration.nix` into
 `hosts/thiccpad/`.
 
-## coreboot Reflash (Phase 6)
+## Verification Model
+
+Builds **cannot be verified in the working environment** (WSL2, not the target
+machine; no coreboot toolchain run here). The loop for every phase is:
+
+1. Claude generates/edits the Nix code and pushes.
+2. The user pulls on the ThinkPad and runs the build
+   (`sudo nixos-rebuild switch --flake .#thiccpad`, or `... build`/`... test`
+   first for safety).
+3. The user **reports the output back** (success, errors, runtime behavior).
+4. Claude iterates on failures before moving to the next phase.
+
+Implications: prefer **small, independently buildable increments**; surface
+likely-fragile spots (bootloader device, hardware config specifics) early; never
+claim a phase "works" — only that it's ready for the user to build and report.
+
+## coreboot Reflash (Phase 6) — Guidance Only
+
+> Not part of the NixOS implementation plan. To be executed later in a dedicated
+> session against a separately-cloned coreboot repo. Captured here so that
+> session starts with full context.
 
 Guiding principle: **never lose a working boot path.** The reflashed image keeps
 a SeaBIOS payload, so legacy-GRUB NixOS keeps booting regardless.
