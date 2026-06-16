@@ -81,7 +81,7 @@ in
     (catppuccin-sddm.override {
       flavor = "mocha";
       fontSize = "9";
-      background = "${./wallpapers/f1-3.png}";
+      background = "${../wallpapers/f1-3.png}";
       loginBackground = true;
     })
     libsForQt5.qt5.qtquickcontrols2
