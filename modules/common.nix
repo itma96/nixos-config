@@ -20,9 +20,8 @@
   services.resolved.enable = true;
   services.upower.enable = true;
 
-  # Locale (timezone is set per-host)
-  i18n.defaultLocale = "en_GB.UTF-8";
-  console.keyMap = "us";
+  # NOTE: locale, console keymap, X11 layout and timezone are host-specific
+  # (different machines / keyboards) and are set in each host's configuration.
 
   # Audio via PipeWire
   services.pulseaudio.enable = false;
@@ -80,7 +79,7 @@
         enable = true;
         flavor = "mocha";
       };
-      home.stateVersion = "25.05";
+      home.stateVersion = "26.05";
     };
   };
 
@@ -171,5 +170,5 @@
     ];
   };
 
-  system.stateVersion = "25.05";
+  system.stateVersion = "26.05";
 }
