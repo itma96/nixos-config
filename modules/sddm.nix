@@ -96,6 +96,15 @@ in
   # Set default session to Hyprland
   services.displayManager.defaultSession = "hyprland";
 
+  # SDDM's Wayland greeter doesn't read the X11 xkb config, so its layout
+  # indicator shows a bogus "ZZ". Feed the layout via XKB_DEFAULT_* env vars
+  # on the greeter's service. Derived from the per-host xkb settings so this
+  # shared module stays host-agnostic. See sddm/sddm#2149, sddm/sddm#1845.
+  systemd.services.display-manager.environment = {
+    XKB_DEFAULT_LAYOUT = config.services.xserver.xkb.layout;
+    XKB_DEFAULT_VARIANT = config.services.xserver.xkb.variant;
+  };
+
   # Create SDDM configuration directory
   systemd.tmpfiles.rules = [
     "d /var/lib/sddm 0755 sddm sddm"
