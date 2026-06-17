@@ -33,6 +33,12 @@ in # This is the end of the 'let' block and the start of your main config
     wayland.windowManager.hyprland = {
     enable = true;
     package = pkgs-unstable.hyprland; # Use unstable (0.52+) for crash fixes
+    # Hyprland 0.55 defaults home-manager to generating a Lua config, but HM's
+    # Lua serializer is still immature (it mangled "$mainMod", negative
+    # resizeactive args, etc.). Force the mature hyprlang serializer instead;
+    # Hyprland 0.55 still loads hyprland.conf as a fallback when no
+    # hyprland.lua exists. See https://hypr.land/news/26_lua/
+    configType = "hyprlang";
     settings = {
       monitor = ",preferred,auto,1";
 
