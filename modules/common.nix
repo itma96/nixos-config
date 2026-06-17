@@ -124,6 +124,10 @@
   services.gnome.gnome-keyring.enable = true;
   security.pam.services.sddm.enableGnomeKeyring = true;
 
+  # dconf D-Bus service must be enabled so home-manager can apply GTK/dconf
+  # settings during activation (otherwise: "The name is not activatable").
+  programs.dconf.enable = true;
+
   services.fstrim.enable = true;
 
   # Shared graphics enablement (drivers chosen per-host)
