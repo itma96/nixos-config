@@ -162,14 +162,15 @@ in # This is the end of the 'let' block and the start of your main config
         ];
       };
 
-      # Window rules - automatically assign applications to specific workspaces
-      # windowrulev2 was merged into windowrule (v2 syntax) in recent Hyprland
+      # Window rules - automatically assign applications to specific workspaces.
+      # Hyprland 0.53+ overhauled rule syntax: effects first, conditions as
+      # "match:<prop> <value>", booleans take "on". See wiki Window-Rules.
       windowrule = [
-        "workspace 2,class:^(brave-browser)$"
-        "workspace 1,class:^(Godot)$"
-        "workspace 1,class:^(godot)$"
-        "tile,class:^(Godot)$"
-        "tile,class:^(godot)$"
+        "workspace 2, match:class ^(brave-browser)$"
+        "workspace 1, match:class ^(Godot)$"
+        "workspace 1, match:class ^(godot)$"
+        "tile on, match:class ^(Godot)$"
+        "tile on, match:class ^(godot)$"
       ];
     };
   };
