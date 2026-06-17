@@ -1,4 +1,4 @@
-{ pkgs, pkgs-unstable, config, ...}:
+{ pkgs, pkgs-unstable, config, hostname ? "larry-desktop", ...}:
 
 let
   # Self-referencing: access our own config to generate a help script
@@ -41,6 +41,14 @@ in # This is the end of the 'let' block and the start of your main config
     configType = "hyprlang";
     settings = {
       monitor = ",preferred,auto,1";
+
+      # Keyboard layout: native Wayland compositors ignore services.xserver.xkb
+      # (that only covers X/XWayland and the console keymap covers the TTY), so
+      # Hyprland defaults to "us" unless told otherwise. Set per host.
+      input = {
+        kb_layout = if hostname == "thiccpad" then "gb" else "us";
+        kb_variant = "";
+      };
 
       # Environment variables to ensure applications detect dark mode
       env = [
