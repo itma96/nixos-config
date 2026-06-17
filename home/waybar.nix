@@ -54,7 +54,7 @@
         };
 
         "network" = {
-          "format-wifi" = " ";
+          "format-wifi" = "󰖩 {signalStrength}%";
           "format-ethernet" = "󰈀";
           "format-disconnected" = "󰌙";
           "tooltip-format" = "{ifname}: {essid} via {gwaddr}";
