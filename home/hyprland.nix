@@ -84,7 +84,8 @@ in # This is the end of the 'let' block and the start of your main config
         "SUPER, F, fullscreen,"
         "SUPER, SPACE, togglefloating,"
         "SUPER, P, pseudo, # dwindle"
-        "SUPER SHIFT, P, togglesplit, # dwindle"
+        # togglesplit became a layoutmsg in Hyprland 0.54+ (no longer a dispatcher)
+        "SUPER SHIFT, P, layoutmsg, togglesplit"
 
         # -- Focus / Move with Arrow Keys --
         "SUPER, left, movefocus, l"
@@ -162,7 +163,8 @@ in # This is the end of the 'let' block and the start of your main config
       };
 
       # Window rules - automatically assign applications to specific workspaces
-      windowrulev2 = [
+      # windowrulev2 was merged into windowrule (v2 syntax) in recent Hyprland
+      windowrule = [
         "workspace 2,class:^(brave-browser)$"
         "workspace 1,class:^(Godot)$"
         "workspace 1,class:^(godot)$"
