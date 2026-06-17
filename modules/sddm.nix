@@ -65,7 +65,10 @@ in
       # User settings
       Users = {
         DefaultPath = "/run/current-system/sw/bin";
-        HideShells = "";
+        # Hide service/build accounts (nixbld1..N, daemons) from the greeter:
+        # they all use the nologin shell, while real users use a login shell.
+        # MinimumUid alone can't catch nixbld users (uid 30001+ > MinimumUid).
+        HideShells = "/run/current-system/sw/bin/nologin";
         HideUsers = "";
         MaximumUid = 60513;
         MinimumUid = 1000;
