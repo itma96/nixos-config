@@ -7,9 +7,19 @@
     ./system-packages.nix # System-wide packages
     ./mounts.nix # Filesystem mount configuration
     ./home.nix # Home-manager configuration
+    ../../modules/defaults.nix # host.* capability options (gpu, gaming, keyboardLayout)
     ../../modules/sddm.nix # SDDM display manager with Catppuccin theme
     # ./ollama.nix # Local AI model server (heavy build!)
   ];
+
+  # Host capability profile (overrides modules/defaults.nix). Read by the
+  # shared home modules via osConfig.host.* — same pattern as every host.
+  host = {
+    gpu = "nvidia";
+    gaming = true;
+    keyboardLayout = "us";
+  };
+  services.xserver.xkb.layout = config.host.keyboardLayout; # single source: X/greeter
 
   # Bootloader - systemd-boot is simpler than GRUB
   boot.loader.systemd-boot.enable = true;
@@ -87,13 +97,7 @@
     useGlobalPkgs = true; # Use system nixpkgs
     useUserPackages = true; # Install to user profile
     backupFileExtension = "backup"; # Backup existing files instead of failing
-    # Pass variables to home config. This host doesn't use modules/defaults.nix,
-    # so its capability profile is supplied as a plain attrset (the shared home
-    # modules read host.* regardless of where it came from).
-    extraSpecialArgs = {
-      inherit pkgs-unstable theme;
-      host = { gpu = "nvidia"; gaming = true; keyboardLayout = "us"; };
-    };
+    extraSpecialArgs = { inherit pkgs-unstable theme; }; # Pass variables to home config
     users.lrabbets = { ... }: {
       # User configuration defined in home.nix
     };

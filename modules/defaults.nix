@@ -1,11 +1,14 @@
 # modules/defaults.nix - Host capability options with sensible defaults.
 #
 # Declares the `host.*` namespace that describes what a machine *is* (GPU,
-# whether it wants gaming packages, keyboard layout, ...). Shared modules read
-# `config.host.*` and branch on capabilities instead of hardcoded hostnames.
+# whether it wants gaming packages, keyboard layout, ...). Modules branch on
+# capabilities instead of hardcoded hostnames:
+#   - system/NixOS modules read `config.host.*`
+#   - home-manager modules read `osConfig.host.*` (the system config, passed
+#     to home modules by home-manager when run as a NixOS module)
 #
-# Each host overrides only what differs from these defaults in its own
-# configuration.nix, e.g.:
+# Each host imports this module and overrides only what differs from these
+# defaults in its own configuration.nix, e.g.:
 #
 #   host = { gpu = "nvidia"; gaming = true; keyboardLayout = "us"; };
 { lib, ... }:

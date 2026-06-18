@@ -1,4 +1,6 @@
-{ pkgs, pkgs-unstable, config, host, ...}:
+# osConfig is the NixOS system config (host.* lives in modules/defaults.nix);
+# config here is home-manager's own config, used for the keybind help script.
+{ pkgs, pkgs-unstable, config, osConfig, ...}:
 
 let
   # Self-referencing: access our own config to generate a help script
@@ -45,7 +47,7 @@ in # This is the end of the 'let' block and the start of your main config
       # so Hyprland defaults to "us" unless told otherwise. Driven by the host's
       # capability profile (host.keyboardLayout), same source as X/greeter.
       input = {
-        kb_layout = host.keyboardLayout;
+        kb_layout = osConfig.host.keyboardLayout;
         kb_variant = "";
       };
 

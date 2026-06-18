@@ -1,4 +1,6 @@
-{pkgs, pkgs-unstable, lib, host, ...}:
+# osConfig is the NixOS system config, passed to home modules by home-manager
+# when it runs as a NixOS module. host.* is declared in modules/defaults.nix.
+{pkgs, pkgs-unstable, lib, osConfig, ...}:
 
 {
   home.packages =
@@ -9,7 +11,7 @@
       btop               # System monitor
       lm_sensors         # Hardware sensors
     ]) ++
-    (with pkgs; [ nvtopPackages.${host.gpu} ]) ++   # GPU monitor matching host.gpu
+    (with pkgs; [ nvtopPackages.${osConfig.host.gpu} ]) ++   # GPU monitor matching host.gpu
 
     # File Manager (Stable)
     (with pkgs; [
@@ -55,7 +57,7 @@
     ]) ++
     
     # Gaming (Unstable) - only when host.gaming is enabled
-    (with pkgs-unstable; lib.optionals host.gaming [
+    (with pkgs-unstable; lib.optionals osConfig.host.gaming [
       steam              # Gaming platform
       protonup-qt        # Proton version manager
       gamemode           # Game performance optimization

@@ -55,7 +55,9 @@
     useGlobalPkgs = true;
     useUserPackages = true;
     backupFileExtension = "backup";
-    extraSpecialArgs = { inherit pkgs-unstable theme; host = config.host; };
+    # host.* is read by home modules via osConfig (the system config), so it
+    # doesn't need to be threaded through here.
+    extraSpecialArgs = { inherit pkgs-unstable theme; };
     users.${username} = {
       imports = [
         catppuccin.homeModules.catppuccin
