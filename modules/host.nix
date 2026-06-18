@@ -1,4 +1,4 @@
-# modules/host.nix - Host capability options schema (with sensible defaults).
+# modules/host.nix - Host options (with sensible defaults).
 #
 # Declares the `host.*` namespace that describes what a machine *is* (GPU,
 # whether it wants gaming packages, keyboard layout, ...). Modules branch on
@@ -7,13 +7,21 @@
 #   - home-manager modules read `osConfig.host.*` (the system config, passed
 #     to home modules by home-manager when run as a NixOS module)
 #
-# This file is the *schema*. Each host supplies its concrete values in its own
-# hosts/<name>/host.nix (overriding only what differs from these defaults), e.g.:
-#
-#   host = { gpu = "nvidia"; gaming = true; keyboardLayout = "us"; };
+# Each host supplies its concrete values in its own
+# hosts/<name>/host.nix (overriding only what's needed)
+# e.g.: host = { gpu = "nvidia"; gaming = true; keyboardLayout = "us"; };
 { lib, ... }:
 {
   options.host = {
+    keyboardLayout = lib.mkOption {
+      type = lib.types.str;
+      default = "us";
+      description = ''
+        XKB keyboard layout. Single source of truth for the X/XWayland layout
+        (services.xserver.xkb.layout), the SDDM greeter (XKB_DEFAULT_LAYOUT),
+        and the Hyprland session (input.kb_layout).
+      '';
+    };    
     gpu = lib.mkOption {
       type = lib.types.enum [ "intel" "amd" "nvidia" ];
       default = "intel";
@@ -23,17 +31,6 @@
         host's own configuration.nix.
       '';
     };
-
     gaming = lib.mkEnableOption "gaming-related packages (Steam, Proton, gamescope, ...)";
-
-    keyboardLayout = lib.mkOption {
-      type = lib.types.str;
-      default = "us";
-      description = ''
-        XKB keyboard layout. Single source of truth for the X/XWayland layout
-        (services.xserver.xkb.layout), the SDDM greeter (XKB_DEFAULT_LAYOUT),
-        and the Hyprland session (input.kb_layout).
-      '';
-    };
   };
 }

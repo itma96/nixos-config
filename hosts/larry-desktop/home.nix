@@ -1,12 +1,12 @@
 # home.nix
-{ pkgs, pkgs-unstable, catppuccin, ... }:
+{ config, pkgs, pkgs-unstable, catppuccin, ... }:
 
 {
   # Set the default shell for the user at the system level
-  users.users.lrabbets.shell = pkgs.zsh;
+  users.users.${config.user.username}.shell = pkgs.zsh;
 
   # Home Manager configuration for user environment
-  home-manager.users.lrabbets = {
+  home-manager.users.${config.user.username} = {
     imports = [
       # Catppuccin theming system
       catppuccin.homeModules.catppuccin

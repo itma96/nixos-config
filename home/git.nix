@@ -1,10 +1,11 @@
-{...}:
+# Identity comes from the host's user.nix via osConfig (the system config).
+{ osConfig, ... }:
 
 {
   programs.git = {
     enable = true;
-    userName = "Lawrence Rabbets";
-    userEmail = "lawrab@users.noreply.github.com";
+    userName = osConfig.user.fullName;
+    userEmail = osConfig.user.email;
 
     # Set Neovim as the editor specifically for Git
     extraConfig = {

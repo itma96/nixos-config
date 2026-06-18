@@ -1,9 +1,10 @@
 # modules/common.nix - Shared system + home-manager config, parametrized per host.
-{ config, pkgs, pkgs-unstable, theme, catppuccin, username, hostname, ... }:
+{ config, pkgs, pkgs-unstable, theme, catppuccin, hostname, ... }:
 
 {
   imports = [
     ./host.nix   # host.* capability options schema (gpu, gaming, keyboardLayout)
+    ./user.nix   # user.* identity options schema (username, group, git identity)
     ./sddm.nix   # SDDM display manager (shared, host-agnostic)
   ];
 
@@ -39,10 +40,12 @@
     pulse.enable = true;
   };
 
-  # User account (username comes from the flake)
-  users.users.${username} = {
+  # User account (identity comes from the host's user.nix -> config.user.*)
+  users.users.${config.user.username} = {
     isNormalUser = true;
-    description = username;
+    description = config.user.fullName;
+    group = config.user.group;
+    home = config.user.homeDirectory;
     extraGroups = [ "networkmanager" "wheel" "video" ];
     shell = pkgs.zsh;
   };
@@ -58,7 +61,7 @@
     # host.* is read by home modules via osConfig (the system config), so it
     # doesn't need to be threaded through here.
     extraSpecialArgs = { inherit pkgs-unstable theme; };
-    users.${username} = {
+    users.${config.user.username} = {
       imports = [
         catppuccin.homeModules.catppuccin
         ../home/hyprland.nix
@@ -92,7 +95,7 @@
   };
 
   # Nix configuration
-  nix.settings.trusted-users = [ "root" username ];
+  nix.settings.trusted-users = [ "root" config.user.username ];
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
   nix.settings.download-buffer-size = 134217728;
   nix.settings.keep-outputs = true;
@@ -108,7 +111,7 @@
   systemd.user.services.nix-gc-user = {
     description = "Nix Garbage Collector (User)";
     script = "${pkgs.nix}/bin/nix-collect-garbage --delete-older-than 7d";
-    serviceConfig = { Type = "oneshot"; User = username; };
+    serviceConfig = { Type = "oneshot"; User = config.user.username; };
   };
   systemd.user.timers.nix-gc-user = {
     description = "Nix Garbage Collection Timer (User)";

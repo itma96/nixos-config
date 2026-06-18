@@ -8,12 +8,14 @@
     ./mounts.nix # Filesystem mount configuration
     ./home.nix # Home-manager configuration
     ./host.nix # this host's capability profile (host.*)
+    ./user.nix # this host's user identity (user.*)
     ../../modules/host.nix # host.* capability options schema (gpu, gaming, keyboardLayout)
+    ../../modules/user.nix # user.* identity options schema (username, group, git identity)
     ../../modules/sddm.nix # SDDM display manager with Catppuccin theme
     # ./ollama.nix # Local AI model server (heavy build!)
   ];
 
-  # Capability profile values live in ./host.nix (schema in modules/host.nix).
+  # Capability/identity values live in ./host.nix and ./user.nix (schemas in modules/).
   services.xserver.xkb.layout = config.host.keyboardLayout; # single source: X/greeter
 
   # Bootloader - systemd-boot is simpler than GRUB
@@ -75,10 +77,10 @@
     pulse.enable = true; # PulseAudio compatibility
   };
 
-  # User account configuration
-  users.users.lrabbets = {
+  # User account configuration (identity from ./user.nix -> config.user.*)
+  users.users.${config.user.username} = {
     isNormalUser = true;
-    description = "Lawrence Rabbets";
+    description = config.user.fullName;
     extraGroups = [ "networkmanager" "wheel" ]; # wheel = sudo access
   };
 
@@ -93,13 +95,13 @@
     useUserPackages = true; # Install to user profile
     backupFileExtension = "backup"; # Backup existing files instead of failing
     extraSpecialArgs = { inherit pkgs-unstable theme; }; # Pass variables to home config
-    users.lrabbets = { ... }: {
+    users.${config.user.username} = { ... }: {
       # User configuration defined in home.nix
     };
   };
 
   # Nix configuration
-  nix.settings.trusted-users = [ "root" "lrabbets" ]; # Users who can configure Nix
+  nix.settings.trusted-users = [ "root" config.user.username ]; # Users who can configure Nix
   nix.settings.experimental-features = [ "nix-command" "flakes" ]; # Enable new Nix CLI
   nix.settings.download-buffer-size = 134217728; # 128MB download buffer (default: 64MB)
   
@@ -122,7 +124,7 @@
     script = "${pkgs.nix}/bin/nix-collect-garbage --delete-older-than 3d";
     serviceConfig = {
       Type = "oneshot";
-      User = "lrabbets";
+      User = config.user.username;
     };
   };
   

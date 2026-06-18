@@ -1,5 +1,7 @@
 # home/scripts.nix
-{ pkgs, ... }:
+# config.home.homeDirectory resolves to the current user's home (derived from
+# the host's user.nix), so paths work on any host.
+{ pkgs, config, ... }:
 
 let
   # writeShellScriptBin creates a derivation with an executable in bin/
@@ -57,14 +59,8 @@ let
       fi
     done
     
-    # Get GPU temperature
-    GPU_TEMP=$(nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits 2>/dev/null)
-    if [ -z "$GPU_TEMP" ]; then
-      GPU_TEMP="N/A"
-    fi
-    
-    # Format output
-    echo "🌡️ $CPU_TEMP°C | $GPU_TEMP°C"
+    # Format output (CPU only)
+    echo "🌡️ $CPU_TEMP°C"
   '';
 
   # Find temperature sensors script
@@ -89,7 +85,7 @@ let
     done
     
     echo
-    echo "--- DRM Card Sensors ---" 
+    echo "--- DRM Card Sensors ---"
     for sensor in /sys/class/drm/card*/device/hwmon/hwmon*/temp*_input; do
       if [ -f "$sensor" ]; then
         temp=$(cat "$sensor" 2>/dev/null)
@@ -97,33 +93,6 @@ let
         echo "$sensor -> GPU: $temp_c°C"
       fi
     done
-    
-    echo
-    echo "--- NVIDIA GPU via nvidia-smi ---"
-    if command -v nvidia-smi >/dev/null 2>&1; then
-      nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits 2>/dev/null | while read temp; do
-        echo "nvidia-smi -> GPU: $temp°C"
-      done
-    else
-      echo "nvidia-smi not available"
-    fi
-    
-    echo
-    echo "--- NVIDIA GPU via nvidia-settings ---"
-    if command -v nvidia-settings >/dev/null 2>&1; then
-      temp=$(nvidia-settings -q [gpu:0]/GPUCoreTemp -t 2>/dev/null)
-      if [ -n "$temp" ]; then
-        echo "nvidia-settings -> GPU: $temp°C"
-      else
-        echo "nvidia-settings query failed"
-      fi
-    else
-      echo "nvidia-settings not available"
-    fi
-    
-    echo
-    echo "--- Check if NVIDIA modules are loaded ---"
-    lsmod | grep nvidia || echo "No nvidia modules loaded"
   '';
 
   lametricNotifyScript = pkgs.writeShellScriptBin "lametric-notify" ''
@@ -307,34 +276,6 @@ EOF
     fi
   '';
 
-  # Service status indicator script
-  serviceStatusScript = pkgs.writeShellScriptBin "waybar-services" ''
-    #!/usr/bin/env bash
-    
-    # Services to monitor
-    declare -A services=(
-      # ["ollama"]="🤖"
-    )
-    
-    active_services=""
-    inactive_count=0
-    
-    for service in "''${!services[@]}"; do
-      if systemctl is-active --quiet "$service" 2>/dev/null; then
-        active_services+="''${services[$service]}"
-      else
-        ((inactive_count++))
-      fi
-    done
-    
-    # Show active services and count of inactive ones
-    if [ $inactive_count -gt 0 ]; then
-      echo "$active_services ⚠️$inactive_count"
-    else
-      echo "$active_services"
-    fi
-  '';
-
   # Music visualizer script
   musicVisualizerScript = pkgs.writeShellScriptBin "waybar-music-viz" ''
     #!/usr/bin/env bash
@@ -413,7 +354,7 @@ EOF
     #!/usr/bin/env bash
     set -euo pipefail
 
-    WALLPAPER_DIR="/home/lrabbets/nixos-config/wallpapers"
+    WALLPAPER_DIR="${config.home.homeDirectory}/nixos-config/wallpapers"
     
     # Check if wallpaper directory exists
     if [ ! -d "$WALLPAPER_DIR" ]; then
@@ -449,56 +390,12 @@ EOF
   '';
 
 
-  # VPN quick connect/disconnect script
-  vpnScript = pkgs.writeShellScriptBin "vpn" ''
-    #!/usr/bin/env bash
-    
-    case "$1" in
-      connect)
-        echo "Connecting to Belgium VPN..."
-        nmcli --ask connection up "be-bru.prod.surfshark.comsurfshark_openvpn_udp"
-        ;;
-      disconnect)
-        echo "Disconnecting from VPN..."
-        nmcli connection down "be-bru.prod.surfshark.comsurfshark_openvpn_udp"
-        echo "✓ Disconnected from VPN"
-        ;;
-      status)
-        active_vpn=$(nmcli connection show --active | grep "be-bru.prod.surfshark.comsurfshark_openvpn_udp" | awk '{print $1}' | head -1)
-        if [ -n "$active_vpn" ]; then
-          echo "✓ Connected to Belgium"
-        else
-          echo "✗ Disconnected"
-        fi
-        ;;
-      *)
-        echo "Usage: vpn {connect|disconnect|status}"
-        echo "Examples:"
-        echo "  vpn connect     # Connect to Belgium server"
-        echo "  vpn disconnect  # Disconnect from VPN"
-        echo "  vpn status      # Show connection status"
-        ;;
-    esac
-  '';
-
-  # Waybar VPN status widget script
-  waybarVpnScript = pkgs.writeShellScriptBin "waybar-vpn" ''
-    #!/usr/bin/env bash
-    
-    # Check if VPN is connected
-    if nmcli connection show --active | grep -q "be-bru.prod.surfshark.comsurfshark_openvpn_udp"; then
-      echo "🛡️ BE"
-    else
-      echo "🔓"
-    fi
-  '';
-
   # Development environment initialization script
   devInitScript = pkgs.writeShellScriptBin "dev-init" ''
     #!/usr/bin/env bash
     set -euo pipefail
 
-    TEMPLATE_DIR="/home/lrabbets/nixos-config/dev-templates"
+    TEMPLATE_DIR="${config.home.homeDirectory}/nixos-config/dev-templates"
     
     # Show usage if no arguments
     if [ $# -eq 0 ]; then
@@ -587,11 +484,8 @@ in
     createEnvScript
     lametricMusicScript
     wallpaperRotateScript
-    serviceStatusScript
     musicVisualizerScript
     weatherScript
-    waybarVpnScript
-    vpnScript
     devInitScript
   ];
 }

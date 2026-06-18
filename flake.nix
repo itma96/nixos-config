@@ -29,8 +29,7 @@
           inherit system;
           specialArgs = {
             inherit inputs pkgs-unstable theme catppuccin;
-            hostname = "thiccpad";
-            username = "andrei";
+            hostname = "thiccpad";   # username/identity now lives in hosts/thiccpad/user.nix
           };
           modules = [
             ./hosts/thiccpad/configuration.nix

@@ -5,6 +5,7 @@
   imports = [
     ./hardware-configuration.nix
     ./host.nix                    # this host's capability profile (host.*)
+    ./user.nix                    # this host's user identity (user.*)
     ../../modules/common.nix
   ];
 

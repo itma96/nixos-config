@@ -58,7 +58,7 @@ in
 
       # Autologin (disabled by default, uncomment to enable)
       # Autologin = {
-      #   User = "lrabbets";
+      #   User = "your-username";
       #   Session = "hyprland";
       # };
 
