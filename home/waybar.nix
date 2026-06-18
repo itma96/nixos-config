@@ -58,6 +58,7 @@
           "format-ethernet" = "󰈀";
           "format-disconnected" = "󰌙";
           "tooltip-format" = "{ifname}: {essid} via {gwaddr}";
+          "on-click" = "nm-connection-editor";  # open the NetworkManager GUI
         };
 
         "cpu" = {

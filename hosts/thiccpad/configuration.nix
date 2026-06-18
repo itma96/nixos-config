@@ -3,11 +3,12 @@
 
 {
   imports = [
-    ./hardware-configuration.nix
-    ./host.nix                    # this host's capability profile (host.*)
-    ./user.nix                    # this host's user identity (user.*)
-    ../../modules/common.nix
-  ];
+    ./hardware-configuration.nix # Auto-generated hardware config
+    ./host.nix                   # host's options (host.*)
+    ./user.nix                   # host's user identity (user.*)
+    ./system-packages.nix        # extra packages
+    ../../modules/common.nix     # shared system + home-manager base
+  ];  
 
   # --- Bootloader: GRUB in legacy/BIOS mode ---
   boot.loader.grub = {
@@ -16,10 +17,7 @@
     useOSProber = false;
   };
 
-  # Graphics (Intel HD 4000 / i965 VAAPI) and locale/keyboard/timezone are all
-  # driven by ./host.nix and applied in common.nix. i915 auto-loads.
-
-  # --- Power management (ThinkPad) ---
+  # --- Power management ---
   services.tlp = {
     enable = true;
     settings = {

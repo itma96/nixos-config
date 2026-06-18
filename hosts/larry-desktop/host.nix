@@ -3,12 +3,12 @@
 {
   host = {
     hostname = "larry-desktop";
-    stateVersion = "25.05";     # installed at 25.05 -- do not change
-    gpu = "nvidia";             # nvidia driver stack lives in configuration.nix
-    gaming = true;
-    keyboardLayout = "us";
-    consoleKeyMap = "us";
     timezone = "Europe/London";
-    locale = "en_GB.UTF-8";
+    keyboardLayout = "us";
+    consoleKeyMap = "us";    
+    locale = "en_GB.UTF-8";    
+    gpu = "nvidia";             # nvidia driver stack lives in configuration.nix
+    gaming = true;              # gaming profile enabled
+    stateVersion = "25.05";     # installed at 25.05 -- do not change
   };
 }

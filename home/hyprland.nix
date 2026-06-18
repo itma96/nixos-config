@@ -59,8 +59,9 @@ in
         "GTK_APPLICATION_PREFER_DARK_THEME,1"
       ];
 
-      exec-once = [ 
+      exec-once = [
         "waybar"
+        "nm-applet --indicator"  # NetworkManager tray applet (wifi picker)
         "swww init"  # Initialize swww daemon
         "wallpaper-rotate"  # Set random wallpaper at startup
         "wl-paste --type text --watch cliphist store"  # Start clipboard history daemon
@@ -91,7 +92,6 @@ in
         "SUPER, F, fullscreen,"
         "SUPER, SPACE, togglefloating,"
         "SUPER, P, pseudo, # dwindle"
-        # togglesplit became a layoutmsg in Hyprland 0.54+ (no longer a dispatcher)
         "SUPER SHIFT, P, layoutmsg, togglesplit"
 
         # -- Focus / Move with Arrow Keys --

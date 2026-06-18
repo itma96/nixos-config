@@ -9,9 +9,9 @@
 {
   imports = [
     ./hardware-configuration.nix # Auto-generated hardware config
-    ./host.nix                   # this host's capability/setup profile (host.*)
-    ./user.nix                   # this host's user identity (user.*)
-    ./system-packages.nix        # desktop-only extra packages (NAS, printing)
+    ./host.nix                   # host's options (host.*)
+    ./user.nix                   # host's user identity (user.*)
+    ./system-packages.nix        # extra packages (NAS, printing)
     ./mounts.nix                 # NFS/SMB mounts
     ../../modules/common.nix     # shared system + home-manager base
     # ./ollama.nix               # Local AI model server (heavy build!)
