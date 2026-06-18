@@ -11,7 +11,7 @@
         height = 36;
         spacing = 4;
         reload_style_on_change = true;
-        modules-left = [ "hyprland/workspaces" "mpris" "custom/music-viz" ];
+        modules-left = [ "hyprland/workspaces" "mpris" ];
         modules-center = [ "hyprland/window" ];
         modules-right = [ "backlight" "pulseaudio" "network" "cpu" "memory" "custom/temps" "battery" "clock" "tray" "custom/power" ];
 
@@ -89,16 +89,6 @@
           "tooltip" = true;
           "tooltip-format" = "CPU and GPU Temperatures";
           "on-click" = "kitty -e bash -c 'sensors; read'";
-        };
-
-        "custom/music-viz" = {
-          "exec" = "waybar-music-viz";
-          "format" = "{}";
-          "interval" = 1;
-          "tooltip" = false;
-          "on-click" = "playerctl play-pause";
-          "on-scroll-up" = "playerctl next";
-          "on-scroll-down" = "playerctl previous";
         };
 
         "battery" = {
@@ -183,7 +173,7 @@
       }
 
       #cpu, #memory, #custom-temps, #pulseaudio,
-      #network, #clock, #mpris, #custom-music-viz,
+      #network, #clock, #mpris,
       #backlight, #battery, #custom-power {
         padding: 4px 10px;
         margin: 4px 3px;

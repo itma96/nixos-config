@@ -143,34 +143,6 @@ EOF
     echo "Run 'source ~/.env' to load them in the current session."
   '';
 
-  # Music visualizer script
-  musicVisualizerScript = pkgs.writeShellScriptBin "waybar-music-viz" ''
-    #!/usr/bin/env bash
-    
-    # Check if music is playing
-    if ! playerctl status 2>/dev/null | grep -q "Playing"; then
-      echo ""
-      exit 0
-    fi
-    
-    # Simple ASCII visualizer bars
-    bars=("▁" "▂" "▃" "▄" "▅" "▆" "▇" "█")
-    viz=""
-    
-    # Generate random visualization (in real setup, you'd use audio data)
-    for i in {1..8}; do
-      random_height=$((RANDOM % 8))
-      viz+="''${bars[$random_height]}"
-    done
-    
-    # Get current song info
-    artist=$(playerctl metadata artist 2>/dev/null || echo "Unknown")
-    title=$(playerctl metadata title 2>/dev/null || echo "Unknown")
-    
-    # Format: visualizer + song info
-    echo "♪ $viz $title"
-  '';
-
   # Weather widget script
   weatherScript = pkgs.writeShellScriptBin "waybar-weather" ''
     #!/usr/bin/env bash
@@ -349,7 +321,6 @@ in
     waybarTempsScript
     createEnvScript
     wallpaperRotateScript
-    musicVisualizerScript
     weatherScript
     devInitScript
   ];
