@@ -37,6 +37,21 @@ let
     notify-send "Screenshot Taken" "Saved as <i>$(basename "$FILENAME")</i> and copied to clipboard." -i "$FILENAME"
   '';
 
+  # Active keyboard-layout indicator for Waybar (flag + short code).
+  # Reads the layout directly from hyprctl, sidestepping waybar's broken
+  # {short} XKB-registry lookup. All keyboards switch together, so the first
+  # "active keymap" line is representative.
+  kbLayoutScript = pkgs.writeShellScriptBin "kb-layout" ''
+    #!/usr/bin/env bash
+    km=$(hyprctl devices | grep -m1 "active keymap:" | sed 's/.*active keymap:[[:space:]]*//')
+    case "$km" in
+      *UK*) echo "🇬🇧 GB" ;;
+      *US*) echo "🇺🇸 US" ;;
+      "")   echo "󰌌 ??" ;;
+      *)    echo "󰌌 $(echo "$km" | cut -c1-2 | tr '[:lower:]' '[:upper:]')" ;;
+    esac
+  '';
+
   # Combined temperature display for Waybar
   waybarTempsScript = pkgs.writeShellScriptBin "waybar-temps" ''
     #!/usr/bin/env bash
@@ -319,6 +334,7 @@ in
     screenshotScript
     findTempSensors
     waybarTempsScript
+    kbLayoutScript
     createEnvScript
     wallpaperRotateScript
     weatherScript
