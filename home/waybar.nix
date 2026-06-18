@@ -33,14 +33,13 @@
         };
 
         "mpris" = {
-          "format" = "{player_icon}";
-          "format-paused" = "";
-          "format-stopped" = "";
-          "player-icons" = {
-            "default" = "";
-            "mpv" = "🎵";
-          };
-          "on-click" = "playerctl play-pause";
+          "format" = "󰎆 {title} — {artist}";
+          "format-paused" = "󰏤 {title} — {artist}";
+          "format-stopped" = "";          # hide when nothing is loaded
+          "max-length" = 40;
+          "on-click" = "playerctl play-pause";   # click to toggle play/pause
+          "on-scroll-up" = "playerctl next";
+          "on-scroll-down" = "playerctl previous";
           "tooltip-format" = "{player}: {title} - {artist}";
         };
 
