@@ -143,6 +143,10 @@
 
   services.fstrim.enable = true;
 
+  # Install brightnessctl's udev rules so users in the "video" group can set
+  # backlight brightness without root (used by waybar's backlight module).
+  services.udev.packages = [ pkgs.brightnessctl ];
+
   # ---------------------------------------------------------------------------
   # Graphics
   # ---------------------------------------------------------------------------

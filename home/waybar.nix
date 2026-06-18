@@ -13,7 +13,7 @@
         reload_style_on_change = true;
         modules-left = [ "hyprland/workspaces" "mpris" "custom/music-viz" ];
         modules-center = [ "hyprland/window" ];
-        modules-right = [ "pulseaudio" "network" "cpu" "memory" "custom/temps" "clock" "tray" ];
+        modules-right = [ "backlight" "pulseaudio" "network" "cpu" "memory" "custom/temps" "battery" "clock" "tray" "custom/power" ];
 
         "hyprland/workspaces" = {
           "format" = "{id}";
@@ -51,6 +51,14 @@
             "default" = [ "" "" "" ];
           };
           "on-click" = "pwvucontrol";
+        };
+
+        "backlight" = {
+          "format" = "{icon} {percent}%";
+          "format-icons" = [ "󰃞" "󰃟" "󰃠" ];
+          "on-scroll-up" = "brightnessctl set +5%";
+          "on-scroll-down" = "brightnessctl set 5%-";
+          "tooltip" = false;
         };
 
         "network" = {
@@ -94,6 +102,19 @@
           "on-scroll-down" = "playerctl previous";
         };
 
+        "battery" = {
+          "states" = {
+            "warning" = 30;
+            "critical" = 15;
+          };
+          "format" = "{icon} {capacity}%";
+          "format-charging" = "󰂄 {capacity}%";
+          "format-plugged" = "󰚥 {capacity}%";
+          "format-full" = "󰁹 {capacity}%";
+          "format-icons" = [ "󰂎" "󰁺" "󰁻" "󰁼" "󰁽" "󰁾" "󰁿" "󰂀" "󰂁" "󰂂" "󰁹" ];
+          "tooltip-format" = "{capacity}% — {timeTo}\n{power}W";
+        };
+
         "clock" = {
           "format" = " {:%H:%M}";
           "tooltip-format" = "<big>{:%A, %d %B %Y}</big>\n<tt><small>{calendar}</small></tt>";
@@ -115,6 +136,12 @@
         "tray" = {
           "icon-size" = 16;
           "spacing" = 10;
+        };
+
+        "custom/power" = {
+          "format" = "󰐥";
+          "tooltip" = false;
+          "on-click" = "wlogout";   # opens the graphical power menu (also SUPER+X)
         };
 
       };
@@ -157,12 +184,33 @@
       }
 
       #cpu, #memory, #custom-temps, #pulseaudio,
-      #network, #clock, #mpris, #custom-music-viz {
+      #network, #clock, #mpris, #custom-music-viz,
+      #backlight, #battery, #custom-power {
         padding: 4px 10px;
         margin: 4px 3px;
         background: @surface0;
         color: @text;
         border-radius: 4px;
+      }
+
+      #battery.charging {
+        color: @green;
+      }
+      #battery.warning:not(.charging) {
+        color: @yellow;
+      }
+      #battery.critical:not(.charging) {
+        background: @red;
+        color: @base;
+        animation: temp-warning 1s ease-in-out infinite alternate;
+      }
+
+      #custom-power {
+        color: @red;
+      }
+      #custom-power:hover {
+        background: @red;
+        color: @base;
       }
 
       #custom-temps.critical {
