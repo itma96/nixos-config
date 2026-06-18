@@ -13,7 +13,7 @@
         reload_style_on_change = true;
         modules-left = [ "hyprland/workspaces" "mpris" ];
         modules-center = [ "hyprland/window" ];
-        modules-right = [ "backlight" "pulseaudio" "network" "cpu" "memory" "custom/temps" "battery" "hyprland/language" "clock" "tray" "custom/power" ];
+        modules-right = [ "backlight" "pulseaudio" "network" "cpu" "memory" "custom/temps" "battery" "custom/keyboard-layout" "clock" "tray" "custom/power" ];
 
         "hyprland/workspaces" = {
           "format" = "{id}";
@@ -104,10 +104,16 @@
           "tooltip-format" = "{capacity}% — {timeTo}\n{power}W";
         };
 
-        "hyprland/language" = {
-          "format" = "󰌌 {short}";
-          # Cycle through host.keyboardLayout (e.g. gb -> us -> gb) on click.
-          "on-click" = "hyprctl switchxkblayout all next";
+        "custom/keyboard-layout" = {
+          # hyprland/language can't resolve {short} on NixOS (empty "..." label)
+          # and can't show a flag, so compute the label ourselves. on-click
+          # cycles the layout and signals waybar to refresh instantly; interval
+          # is just a safety-net resync.
+          "exec" = "kb-layout";
+          "interval" = 30;
+          "signal" = 8;
+          "format" = "{}";
+          "on-click" = "hyprctl switchxkblayout all next && pkill -RTMIN+8 waybar";
           "tooltip" = false;
         };
 
@@ -180,7 +186,7 @@
       }
 
       #cpu, #memory, #custom-temps, #pulseaudio,
-      #network, #clock, #mpris, #language,
+      #network, #clock, #mpris, #custom-keyboard-layout,
       #backlight, #battery, #custom-power {
         padding: 4px 10px;
         margin: 4px 3px;
