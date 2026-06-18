@@ -13,7 +13,7 @@
         reload_style_on_change = true;
         modules-left = [ "hyprland/workspaces" "mpris" "custom/music-viz" ];
         modules-center = [ "hyprland/window" ];
-        modules-right = [ "custom/services" "custom/vpn" "pulseaudio" "network" "cpu" "memory" "custom/temps" "clock" "tray" ];
+        modules-right = [ "pulseaudio" "network" "cpu" "memory" "custom/temps" "clock" "tray" ];
 
         "hyprland/workspaces" = {
           "format" = "{id}";
@@ -58,6 +58,7 @@
           "format-ethernet" = "󰈀";
           "format-disconnected" = "󰌙";
           "tooltip-format" = "{ifname}: {essid} via {gwaddr}";
+          "on-click" = "nm-connection-editor";  # open the NetworkManager GUI
         };
 
         "cpu" = {
@@ -83,16 +84,6 @@
           "on-click" = "kitty -e bash -c 'sensors; read'";
         };
 
-        "custom/services" = {
-          "exec" = "waybar-services";
-          "format" = "{}";
-          "interval" = 30;
-          "tooltip" = true;
-          "tooltip-format" = "Service Status (🤖=Ollama)";
-          "on-click" = "kitty -e bash -c 'systemctl --no-pager status ollama; read'";
-        };
-
-
         "custom/music-viz" = {
           "exec" = "waybar-music-viz";
           "format" = "{}";
@@ -103,15 +94,6 @@
           "on-scroll-down" = "playerctl previous";
         };
 
-        "custom/vpn" = {
-          "exec" = "waybar-vpn";
-          "format" = "{}";
-          "interval" = 5;
-          "tooltip" = true;
-          "tooltip-format" = "VPN Status - Click to toggle";
-          "on-click" = "kitty -e bash -c 'if nmcli connection show --active | grep -q be-bru.prod.surfshark.comsurfshark_openvpn_udp; then vpn disconnect; else vpn connect; fi; read'";
-        };
-        
         "clock" = {
           "format" = " {:%H:%M}";
           "tooltip-format" = "<big>{:%A, %d %B %Y}</big>\n<tt><small>{calendar}</small></tt>";
@@ -174,9 +156,8 @@
         border-radius: 4px;
       }
 
-      #cpu, #memory, #custom-temps, #pulseaudio, 
-      #network, #clock, #mpris, #custom-services,
-      #custom-music-viz, #custom-vpn {
+      #cpu, #memory, #custom-temps, #pulseaudio,
+      #network, #clock, #mpris, #custom-music-viz {
         padding: 4px 10px;
         margin: 4px 3px;
         background: @surface0;

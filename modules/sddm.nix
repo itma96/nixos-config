@@ -14,72 +14,74 @@ let
   '';
 in
 {
-  # SDDM Display Manager Configuration
-  services.displayManager.sddm = {
-    enable = true;
+  # ---------------------------------------------------------------------------
+  # Display Manager
+  # ---------------------------------------------------------------------------
+  services.displayManager = {
+    defaultSession = "hyprland";
 
-    # Enable Wayland support
-    wayland = {
+    sddm = {
       enable = true;
-      compositor = "kwin";  # Can also use weston if kwin doesn't work
-    };
 
-    # Theme configuration
-    theme = "catppuccin-mocha";
+      # Use KDE6 version for better Wayland support.
+      package = pkgs.kdePackages.sddm;
 
-    # Use KDE6 version for better Wayland support
-    package = pkgs.kdePackages.sddm;
+      theme = "catppuccin-mocha";
 
-    settings = {
-      # General settings
-      General = {
-        DisplayServer = "wayland";
-        GreeterEnvironment = "QT_WAYLAND_SHELL_INTEGRATION=layer-shell";
-        InputMethod = "";  # Can be set to "qtvirtualkeyboard" if needed
+      wayland = {
+        enable = true;
+        compositor = "kwin";  # Can also use weston if kwin doesn't work
       };
 
-      # Theme settings
-      Theme = {
-        Current = "catppuccin-mocha";
-        ThemeDir = "/run/current-system/sw/share/sddm/themes";
-        FacesDir = "/var/lib/AccountsService/icons";
-        CursorTheme = "catppuccin-mocha-dark-cursors";
-        Font = "JetBrainsMono Nerd Font";
-        EnableAvatars = true;
-        DisableAvatarsThreshold = 7;
-      };
+      settings = {
+        General = {
+          DisplayServer = "wayland";
+          GreeterEnvironment = "QT_WAYLAND_SHELL_INTEGRATION=layer-shell";
+          InputMethod = "";  # Can be set to "qtvirtualkeyboard" if needed
+        };
 
-      # Wayland specific settings
-      Wayland = {
-        CompositorCommand = "${pkgs.kdePackages.kwin}/bin/kwin_wayland --no-lockscreen --inputmethod maliit-keyboard";
-        EnableHiDPI = true;
-        SessionDir = "${hyprland-session}/share/wayland-sessions";
-      };
+        Theme = {
+          Current = "catppuccin-mocha";
+          ThemeDir = "/run/current-system/sw/share/sddm/themes";
+          FacesDir = "/var/lib/AccountsService/icons";
+          CursorTheme = "catppuccin-mocha-dark-cursors";
+          Font = "JetBrainsMono Nerd Font";
+          EnableAvatars = true;
+          DisableAvatarsThreshold = 7;
+        };
 
-      # Autologin (disabled by default, uncomment to enable)
-      # Autologin = {
-      #   User = "lrabbets";
-      #   Session = "hyprland";
-      # };
+        Wayland = {
+          CompositorCommand = "${pkgs.kdePackages.kwin}/bin/kwin_wayland --no-lockscreen --inputmethod maliit-keyboard";
+          EnableHiDPI = true;
+          SessionDir = "${hyprland-session}/share/wayland-sessions";
+        };
 
-      # User settings
-      Users = {
-        DefaultPath = "/run/current-system/sw/bin";
-        # Hide service/build accounts (nixbld1..N, daemons) from the greeter:
-        # they all use the nologin shell, while real users use a login shell.
-        # MinimumUid alone can't catch nixbld users (uid 30001+ > MinimumUid).
-        HideShells = "/run/current-system/sw/bin/nologin";
-        HideUsers = "";
-        MaximumUid = 60513;
-        MinimumUid = 1000;
-        RememberLastSession = true;
-        RememberLastUser = true;
-        ReuseSession = false;
+        # Autologin (disabled by default, uncomment to enable)
+        # Autologin = {
+        #   User = "your-username";
+        #   Session = "hyprland";
+        # };
+
+        Users = {
+          DefaultPath = "/run/current-system/sw/bin";
+          # Hide service/build accounts (nixbld1..N, daemons) from the greeter:
+          # they all use the nologin shell, while real users use a login shell.
+          # MinimumUid alone can't catch nixbld users (uid 30001+ > MinimumUid).
+          HideShells = "/run/current-system/sw/bin/nologin";
+          HideUsers = "";
+          MaximumUid = 60513;
+          MinimumUid = 1000;
+          RememberLastSession = true;
+          RememberLastUser = true;
+          ReuseSession = false;
+        };
       };
     };
   };
 
-  # Ensure SDDM theme and dependencies are installed
+  # ---------------------------------------------------------------------------
+  # Theme & Dependencies
+  # ---------------------------------------------------------------------------
   environment.systemPackages = with pkgs; [
     (catppuccin-sddm.override {
       flavor = "mocha";
@@ -93,26 +95,30 @@ in
     kdePackages.qtvirtualkeyboard
   ];
 
-  # Set default session to Hyprland
-  services.displayManager.defaultSession = "hyprland";
-
-  # SDDM's Wayland greeter doesn't read the X11 xkb config, so its layout
-  # indicator shows a bogus "ZZ". Feed the layout via XKB_DEFAULT_* env vars
-  # on the greeter's service. Derived from the per-host xkb settings so this
-  # shared module stays host-agnostic. See sddm/sddm#2149, sddm/sddm#1845.
+  # ---------------------------------------------------------------------------
+  # Greeter Environment
+  # ---------------------------------------------------------------------------
+  # SDDM's Wayland greeter doesn't read the X11 xkb config. 
+  # Feed the layout via XKB_DEFAULT_* env vars on the greeter's service. 
+  # Derived from the per-host xkb settings. 
+  # See sddm/sddm#2149, sddm/sddm#1845.
   systemd.services.display-manager.environment = {
     XKB_DEFAULT_LAYOUT = config.services.xserver.xkb.layout;
     XKB_DEFAULT_VARIANT = config.services.xserver.xkb.variant;
   };
 
-  # Create SDDM configuration directory
+  # ---------------------------------------------------------------------------
+  # Runtime Directories
+  # ---------------------------------------------------------------------------
   systemd.tmpfiles.rules = [
     "d /var/lib/sddm 0755 sddm sddm"
     "d /var/lib/sddm/.config 0755 sddm sddm"
     "d /var/lib/sddm/.config/hypr 0755 sddm sddm"
   ];
 
-  # Create a basic Hyprland config for SDDM
+  # ---------------------------------------------------------------------------
+  # Hyprland Greeter Session
+  # ---------------------------------------------------------------------------
   environment.etc."sddm/hyprland.conf" = {
     text = ''
       # Basic Hyprland configuration for SDDM
@@ -150,7 +156,6 @@ in
     '';
   };
 
-  # Link the config to SDDM's home directory
   system.activationScripts.sddmConfig = ''
     if [ ! -f /var/lib/sddm/.config/hypr/hyprland.conf ]; then
       ln -sf /etc/sddm/hyprland.conf /var/lib/sddm/.config/hypr/hyprland.conf 2>/dev/null || true
