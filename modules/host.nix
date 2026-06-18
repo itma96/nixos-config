@@ -11,21 +11,20 @@
 # hosts/<name>/host.nix (overriding only what's needed)
 # e.g.: host = { gpu = "nvidia"; gaming = true; keyboardLayout = "us"; };
 { lib, ... }:
+
 {
   options.host = {
+    # ---------------------------------------------------------------------------
+    # Identity & State
+    # ---------------------------------------------------------------------------
     hostname = lib.mkOption {
       type = lib.types.str;
       description = "System hostname (networking.hostName).";
     };
 
-    stateVersion = lib.mkOption {
-      type = lib.types.str;
-      description = ''
-        NixOS/home-manager state version, fixed at install time. Do NOT change
-        it casually -- it pins stateful defaults to the original install.
-      '';
-    };
-
+    # ---------------------------------------------------------------------------
+    # Locale & Input
+    # ---------------------------------------------------------------------------
     timezone = lib.mkOption {
       type = lib.types.str;
       default = "UTC";
@@ -52,7 +51,21 @@
         (services.xserver.xkb.layout), the SDDM greeter (XKB_DEFAULT_LAYOUT),
         and the Hyprland session (input.kb_layout).
       '';
-    };    
+    };
+
+    keyboardVariant = lib.mkOption {
+      type = lib.types.str;
+      default = "";
+      description = ''
+        XKB keyboard variant (e.g. "intl", "dvorak"; "" for the default).
+        Applied alongside keyboardLayout to X/XWayland (services.xserver.xkb.variant),
+        the SDDM greeter (XKB_DEFAULT_VARIANT) and Hyprland (input.kb_variant).
+      '';
+    };
+
+    # ---------------------------------------------------------------------------
+    # Hardware Capabilities
+    # ---------------------------------------------------------------------------
     gpu = lib.mkOption {
       type = lib.types.enum [ "intel" "amd" "nvidia" ];
       default = "intel";
@@ -62,6 +75,21 @@
         host's own configuration.nix.
       '';
     };
+
+    # ---------------------------------------------------------------------------
+    # Profiles
+    # ---------------------------------------------------------------------------
     gaming = lib.mkEnableOption "gaming-related packages (Steam, Proton, gamescope, ...)";
+
+    # ---------------------------------------------------------------------------
+    # State
+    # ---------------------------------------------------------------------------
+    stateVersion = lib.mkOption {
+      type = lib.types.str;
+      description = ''
+        NixOS/home-manager state version, fixed at install time. Do NOT change
+        it casually -- it pins stateful defaults to the original install.
+      '';
+    };
   };
 }

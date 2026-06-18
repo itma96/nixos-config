@@ -7,7 +7,7 @@
 #   - home-manager modules via `osConfig.user.*`
 #
 # Each host supplies its concrete values in its own hosts/<name>/user.nix, e.g.:
-#   user = { username = "andrei"; fullName = "Andrei"; email = "a@example.com"; };
+#   user = { username = "bob"; fullName = "Bob"; email = "bob@example.com"; };
 { config, lib, ... }:
 {
   options.user = {

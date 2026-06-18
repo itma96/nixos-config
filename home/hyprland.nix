@@ -16,8 +16,8 @@ let
       # Get the action (the rest), e.g., "exec, kitty"
       action = pkgs.lib.concatStringsSep "," (pkgs.lib.drop 2 parts);
     in
-    # Replace variables and format for readability
-    "<b>${pkgs.lib.replaceStrings [ "SUPER" ] [ "SUPER" ] keys}</b>: ${action}";
+    # Format for Wofi's Pango markup support.
+    "<b>${keys}</b>: ${action}";
 
   # Create the final list of formatted keybindings
   formatted-keybinds = pkgs.lib.map format-keybind keybinds;
@@ -27,8 +27,7 @@ let
     echo -e "${pkgs.lib.concatStringsSep "\\n" formatted-keybinds}" | wofi --show dmenu --allow-markup -p "Hyprland Keybindings"
   '';
 
-in # This is the end of the 'let' block and the start of your main config
-
+in
 {
     # Hyprland window manager configuration
     # This is the single source of truth for Hyprland version and settings
@@ -36,19 +35,20 @@ in # This is the end of the 'let' block and the start of your main config
     enable = true;
     package = pkgs-unstable.hyprland; # Use unstable (0.52+) for crash fixes
     # Hyprland 0.55 defaults home-manager to generating a Lua config, but HM's
-    # Lua serializer is still immature. Force the mature hyprlang serializer instead;
+    # Lua serializer is still immature. Force the hyprlang serializer instead;
     # Hyprland 0.55 still loads hyprland.conf as a fallback when no
     # hyprland.lua exists. See https://hypr.land/news/26_lua/
     configType = "hyprlang";
     settings = {
       monitor = ",preferred,auto,1";
 
-      # Keyboard layout: native Wayland compositors ignore services.xserver.xkb
-      # so Hyprland defaults to "us" unless told otherwise. Driven by the host's
-      # capability profile (host.keyboardLayout), same source as X/greeter.
+      # Keyboard layout/variant: native Wayland compositors ignore
+      # services.xserver.xkb, so Hyprland defaults to "us" unless told
+      # otherwise. Driven by the host's profile (host.keyboardLayout/Variant),
+      # same source as X/greeter.
       input = {
         kb_layout = osConfig.host.keyboardLayout;
-        kb_variant = "";
+        kb_variant = osConfig.host.keyboardVariant;
       };
 
       # Environment variables to ensure applications detect dark mode
