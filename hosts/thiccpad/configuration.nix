@@ -1,5 +1,4 @@
-# hosts/thiccpad/configuration.nix - Lenovo ThinkPad X230
-# coreboot + SeaBIOS payload => legacy/BIOS boot => GRUB on the disk MBR.
+# configuration.nix - Lenovo ThinkPad X230
 { config, pkgs, ... }:
 
 {
@@ -9,30 +8,34 @@
   ];
 
   # --- Bootloader: GRUB in legacy/BIOS mode ---
-  # SeaBIOS loads the bootloader from the disk's MBR, so GRUB installs to the
-  # whole disk (confirmed /dev/sda from lsblk; root is sda1, swap sda2).
   boot.loader.grub = {
     enable = true;
     device = "/dev/sda";
-    useOSProber = false;   # single-OS machine
+    useOSProber = false;
   };
 
   # --- Graphics: Intel HD 4000 (Ivy Bridge) ---
   # i915 auto-loads; add VAAPI for hardware video decode.
   hardware.graphics.extraPackages = with pkgs; [
-    intel-vaapi-driver     # i965 driver, correct for Ivy Bridge
+    intel-vaapi-driver     # i965 driver, needed for Ivy Bridge
     libvdpau-va-gl
   ];
   environment.variables.LIBVA_DRIVER_NAME = "i965";
 
+  # --- Host capability profile (overrides modules/defaults.nix) ---
+  # gpu defaults to "intel" and gaming to false, which already suit this
+  # laptop; only the keyboard layout differs from the defaults.
+  host = {
+    gpu = "intel";
+    keyboardLayout = "gb";   # drives X/XWayland, the SDDM greeter, and Hyprland
+  };
+
   # --- Locale / keyboard (preserved from the fresh install) ---
+  # X/XWayland xkb layout is derived from host.keyboardLayout in common.nix;
+  # only the TTY console keymap (different naming) is set explicitly here.
   time.timeZone = "Europe/Bucharest";
   i18n.defaultLocale = "en_US.UTF-8";
   console.keyMap = "uk";
-  services.xserver.xkb = {
-    layout = "gb";
-    variant = "";
-  };
 
   # --- Power management (ThinkPad) ---
   services.tlp = {

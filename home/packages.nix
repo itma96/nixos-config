@@ -1,8 +1,5 @@
-{pkgs, pkgs-unstable, lib, hostname ? "larry-desktop", ...}:
+{pkgs, pkgs-unstable, lib, host, ...}:
 
-let
-  isDesktop = hostname == "larry-desktop";
-in
 {
   home.packages =
     # Core System Utilities (Stable)
@@ -12,8 +9,7 @@ in
       btop               # System monitor
       lm_sensors         # Hardware sensors
     ]) ++
-    (with pkgs; lib.optionals isDesktop [ nvtopPackages.nvidia ]) ++   # desktop GPU monitor
-    (with pkgs; lib.optionals (!isDesktop) [ nvtopPackages.intel ]) ++ # laptop GPU monitor
+    (with pkgs; [ nvtopPackages.${host.gpu} ]) ++   # GPU monitor matching host.gpu
 
     # File Manager (Stable)
     (with pkgs; [
@@ -58,8 +54,8 @@ in
       cider              # Apple Music client
     ]) ++
     
-    # Gaming (Unstable) - desktop only
-    (with pkgs-unstable; lib.optionals isDesktop [
+    # Gaming (Unstable) - only when host.gaming is enabled
+    (with pkgs-unstable; lib.optionals host.gaming [
       steam              # Gaming platform
       protonup-qt        # Proton version manager
       gamemode           # Game performance optimization

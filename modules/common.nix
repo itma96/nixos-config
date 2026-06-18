@@ -3,10 +3,16 @@
 
 {
   imports = [
-    ./sddm.nix   # SDDM display manager (shared, host-agnostic)
+    ./defaults.nix   # host.* capability options (gpu, gaming, keyboardLayout)
+    ./sddm.nix       # SDDM display manager (shared, host-agnostic)
   ];
 
   networking.hostName = hostname;
+
+  # Keyboard layout for X/XWayland (and, via the sddm module, the greeter).
+  # Single source of truth: host.keyboardLayout. Native Wayland/Hyprland reads
+  # the same value through home-manager (see home/hyprland.nix).
+  services.xserver.xkb.layout = config.host.keyboardLayout;
 
   # Networking
   networking.networkmanager.enable = true;
@@ -49,7 +55,7 @@
     useGlobalPkgs = true;
     useUserPackages = true;
     backupFileExtension = "backup";
-    extraSpecialArgs = { inherit pkgs-unstable theme hostname; };
+    extraSpecialArgs = { inherit pkgs-unstable theme; host = config.host; };
     users.${username} = {
       imports = [
         catppuccin.homeModules.catppuccin

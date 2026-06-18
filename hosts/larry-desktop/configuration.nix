@@ -87,7 +87,13 @@
     useGlobalPkgs = true; # Use system nixpkgs
     useUserPackages = true; # Install to user profile
     backupFileExtension = "backup"; # Backup existing files instead of failing
-    extraSpecialArgs = { inherit pkgs-unstable theme; }; # Pass variables to home config
+    # Pass variables to home config. This host doesn't use modules/defaults.nix,
+    # so its capability profile is supplied as a plain attrset (the shared home
+    # modules read host.* regardless of where it came from).
+    extraSpecialArgs = {
+      inherit pkgs-unstable theme;
+      host = { gpu = "nvidia"; gaming = true; keyboardLayout = "us"; };
+    };
     users.lrabbets = { ... }: {
       # User configuration defined in home.nix
     };

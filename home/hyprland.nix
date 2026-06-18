@@ -1,4 +1,4 @@
-{ pkgs, pkgs-unstable, config, hostname ? "larry-desktop", ...}:
+{ pkgs, pkgs-unstable, config, host, ...}:
 
 let
   # Self-referencing: access our own config to generate a help script
@@ -34,8 +34,7 @@ in # This is the end of the 'let' block and the start of your main config
     enable = true;
     package = pkgs-unstable.hyprland; # Use unstable (0.52+) for crash fixes
     # Hyprland 0.55 defaults home-manager to generating a Lua config, but HM's
-    # Lua serializer is still immature (it mangled "$mainMod", negative
-    # resizeactive args, etc.). Force the mature hyprlang serializer instead;
+    # Lua serializer is still immature. Force the mature hyprlang serializer instead;
     # Hyprland 0.55 still loads hyprland.conf as a fallback when no
     # hyprland.lua exists. See https://hypr.land/news/26_lua/
     configType = "hyprlang";
@@ -43,10 +42,10 @@ in # This is the end of the 'let' block and the start of your main config
       monitor = ",preferred,auto,1";
 
       # Keyboard layout: native Wayland compositors ignore services.xserver.xkb
-      # (that only covers X/XWayland and the console keymap covers the TTY), so
-      # Hyprland defaults to "us" unless told otherwise. Set per host.
+      # so Hyprland defaults to "us" unless told otherwise. Driven by the host's
+      # capability profile (host.keyboardLayout), same source as X/greeter.
       input = {
-        kb_layout = if hostname == "thiccpad" then "gb" else "us";
+        kb_layout = host.keyboardLayout;
         kb_variant = "";
       };
 
@@ -68,8 +67,6 @@ in # This is the end of the 'let' block and the start of your main config
         "gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'"  # Set color scheme preference
       ];
 
-      # mainMod is inlined as SUPER below: home-manager 26.05 emits a Lua
-      # config (hl.* API) and cannot serialize hyprlang "$variable" definitions.
       bind = [
         # -- App Launchers --
         "SUPER, RETURN, exec, kitty"
@@ -171,14 +168,8 @@ in # This is the end of the 'let' block and the start of your main config
       };
 
       # Window rules - automatically assign applications to specific workspaces.
-      # Hyprland 0.53+ overhauled rule syntax: effects first, conditions as
-      # "match:<prop> <value>", booleans take "on". See wiki Window-Rules.
       windowrule = [
-        "workspace 2, match:class ^(brave-browser)$"
-        "workspace 1, match:class ^(Godot)$"
-        "workspace 1, match:class ^(godot)$"
-        "tile on, match:class ^(Godot)$"
-        "tile on, match:class ^(godot)$"
+        "workspace 1, match:class ^(brave-browser)$"
       ];
     };
   };
