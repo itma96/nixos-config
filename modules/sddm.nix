@@ -100,10 +100,13 @@ in
   # ---------------------------------------------------------------------------
   # Greeter Environment
   # ---------------------------------------------------------------------------
-  # SDDM's Wayland greeter doesn't read the X11 xkb config. 
-  # Feed the layout via XKB_DEFAULT_* env vars on the greeter's service. 
-  # Derived from the per-host xkb settings. 
-  # See sddm/sddm#2149, sddm/sddm#1845.
+  # SDDM's Wayland greeter doesn't read the X11 xkb config, so feed the layout
+  # via XKB_DEFAULT_* env vars on the greeter's service (derived from the
+  # per-host xkb settings). See sddm/sddm#2149, sddm/sddm#1845.
+  #
+  # NOTE: the Catppuccin theme doesn't render a layout selector, so this is now
+  # mainly a safety net -- it keeps the greeter's keymap correct if SDDM ever 
+  # falls back to its embedded (Breeze) theme. Kept intentionally; harmless no-op under the themed greeter.
   systemd.services.display-manager.environment = {
     XKB_DEFAULT_LAYOUT = config.services.xserver.xkb.layout;
     XKB_DEFAULT_VARIANT = config.services.xserver.xkb.variant;

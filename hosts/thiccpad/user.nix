@@ -1,5 +1,5 @@
 # hosts/thiccpad/user.nix - User identity for this host.
-# Concrete values for the schema in modules/user.nix; read via config.user.*
+# Overrides values in modules/user.nix; read via config.user.*
 # (system) and osConfig.user.* (home-manager).
 {
   user = {

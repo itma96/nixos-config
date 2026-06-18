@@ -95,58 +95,6 @@ let
     done
   '';
 
-  lametricNotifyScript = pkgs.writeShellScriptBin "lametric-notify" ''
-    #!/usr/bin/env bash
-    set -euo pipefail
-
-    # Source environment variables from ~/.env
-    if [ -f "$HOME/.env" ]; then
-      source "$HOME/.env"
-    fi
-
-    # Check if IP and API key are set
-    if [ -z "''${LAMETRIC_IP:-}" ]; then
-      notify-send -u critical "LaMetric Error" "LAMETRIC_IP is not set in ~/.env"
-      exit 1
-    fi
-    if [ -z "''${LAMETRIC_API_KEY:-}" ]; then
-      notify-send -u critical "LaMetric Error" "LAMETRIC_API_KEY is not set in ~/.env"
-      exit 1
-    fi
-    
-    # --- Script Logic ---
-    MESSAGE="$1"
-    # Default icon - see https://developer.lametric.com/icons for full list
-    ICON="a2867" # Notification icon (same as your working example)
-
-    # JSON payload for the LaMetric API with critical priority (required for dimmed mode)
-    JSON_PAYLOAD=" { \"priority\":\"critical\", \"model\": { \"frames\": [ { \"icon\":\"$ICON\", \"text\":\"$MESSAGE\"} ] } }"
-
-    # Send the notification using curl with timeout and error handling
-    echo "Sending notification to LaMetric at $LAMETRIC_IP..."
-    echo "JSON Payload: $JSON_PAYLOAD"
-    echo
-    echo "DEBUG: You can test manually with:"
-    echo "curl -X POST -u \"dev:$LAMETRIC_API_KEY\" -H \"Content-Type: application/json\" -d '$JSON_PAYLOAD' --connect-timeout 5 --max-time 10 --fail \"http://$LAMETRIC_IP:8080/api/v2/device/notifications\""
-    echo
-    
-    if curl -X POST \
-         -u "dev:$LAMETRIC_API_KEY" \
-         -H "Content-Type: application/json" \
-         -d "$JSON_PAYLOAD" \
-         --connect-timeout 5 \
-         --max-time 10 \
-         --fail \
-         --silent \
-         --show-error \
-         "http://$LAMETRIC_IP:8080/api/v2/device/notifications"; then
-      echo "✓ Notification sent successfully"
-    else
-      echo "✗ Failed to send notification (check network/credentials)"
-      exit 1
-    fi
-  '';
-
   # Script to create ~/.env file with user prompts
   createEnvScript = pkgs.writeShellScriptBin "create-env" ''
     #!/usr/bin/env bash
@@ -174,8 +122,6 @@ EOF
     # Prompt for each variable
     declare -A variables=(
       ["ANTHROPIC_API_KEY"]="Anthropic API key for Claude"
-      ["LAMETRIC_API_KEY"]="LaMetric device API key"  
-      ["LAMETRIC_IP"]="LaMetric device IP address"
       ["WEATHER_LOCATION"]="Weather location (e.g., London,UK or New York,NY)"
     )
     
@@ -195,113 +141,6 @@ EOF
     echo "Environment file created at $ENV_FILE"
     echo "Variables will be available in new shell sessions."
     echo "Run 'source ~/.env' to load them in the current session."
-  '';
-
-  lametricMusicScript = pkgs.writeShellScriptBin "lametric-music" ''
-    #!/usr/bin/env bash
-    set -euo pipefail
-
-    # Source environment variables from ~/.env
-    if [ -f "$HOME/.env" ]; then
-      source "$HOME/.env"
-    fi
-
-    # Check if IP and API key are set
-    if [ -z "''${LAMETRIC_IP:-}" ]; then
-      notify-send -u critical "LaMetric Error" "LAMETRIC_IP is not set in ~/.env"
-      exit 1
-    fi
-    if [ -z "''${LAMETRIC_API_KEY:-}" ]; then
-      notify-send -u critical "LaMetric Error" "LAMETRIC_API_KEY is not set in ~/.env"
-      exit 1
-    fi
-
-    COMMAND="''${1:-}"
-    if [ -z "$COMMAND" ]; then
-      echo "Usage: $0 {play|stop|next|prev}"
-      exit 1
-    fi
-
-    # Map commands to LaMetric radio API actions
-    case "$COMMAND" in
-      play)
-        ACTION="radio.play"
-        ;;
-      stop)
-        ACTION="radio.stop"
-        ;;
-      next)
-        ACTION="radio.next"
-        ;;
-      prev)
-        ACTION="radio.prev"
-        ;;
-      *)
-        echo "Invalid command: $COMMAND"
-        echo "Usage: $0 {play|stop|next|prev}"
-        exit 1
-        ;;
-    esac
-
-    # Get radio widget ID from the radio app
-    RESPONSE=$(curl -s -u "dev:$LAMETRIC_API_KEY" \
-      "http://$LAMETRIC_IP:8080/api/v2/device/apps/com.lametric.radio" 2>/dev/null)
-    
-    # Extract widget ID using grep and sed (more reliable than assuming position)
-    WIDGET_ID=$(echo "$RESPONSE" | grep -o '"widgets"[^}]*"[a-f0-9]\{32\}"' | grep -o '[a-f0-9]\{32\}' | head -1)
-
-    if [ -z "$WIDGET_ID" ]; then
-      notify-send -u critical "LaMetric Error" "Could not find radio widget ID. Response: $RESPONSE"
-      exit 1
-    fi
-
-    # JSON payload for the action
-    JSON_PAYLOAD="{\"id\":\"$ACTION\"}"
-
-    # Send the command
-    if curl -X POST \
-         -u "dev:$LAMETRIC_API_KEY" \
-         -H "Content-Type: application/json" \
-         -d "$JSON_PAYLOAD" \
-         --connect-timeout 5 \
-         --max-time 10 \
-         --fail \
-         --silent \
-         --show-error \
-         "http://$LAMETRIC_IP:8080/api/v2/device/apps/com.lametric.radio/widgets/$WIDGET_ID/actions"; then
-      echo "✓ Music command '$COMMAND' sent successfully"
-    else
-      echo "✗ Failed to send music command"
-      exit 1
-    fi
-  '';
-
-  # Music visualizer script
-  musicVisualizerScript = pkgs.writeShellScriptBin "waybar-music-viz" ''
-    #!/usr/bin/env bash
-    
-    # Check if music is playing
-    if ! playerctl status 2>/dev/null | grep -q "Playing"; then
-      echo ""
-      exit 0
-    fi
-    
-    # Simple ASCII visualizer bars
-    bars=("▁" "▂" "▃" "▄" "▅" "▆" "▇" "█")
-    viz=""
-    
-    # Generate random visualization (in real setup, you'd use audio data)
-    for i in {1..8}; do
-      random_height=$((RANDOM % 8))
-      viz+="''${bars[$random_height]}"
-    done
-    
-    # Get current song info
-    artist=$(playerctl metadata artist 2>/dev/null || echo "Unknown")
-    title=$(playerctl metadata title 2>/dev/null || echo "Unknown")
-    
-    # Format: visualizer + song info
-    echo "♪ $viz $title"
   '';
 
   # Weather widget script
@@ -480,11 +319,8 @@ in
     screenshotScript
     findTempSensors
     waybarTempsScript
-    lametricNotifyScript
     createEnvScript
-    lametricMusicScript
     wallpaperRotateScript
-    musicVisualizerScript
     weatherScript
     devInitScript
   ];

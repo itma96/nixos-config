@@ -123,7 +123,7 @@
   security.pam.services.sddm.enableGnomeKeyring = true;
 
   # dconf D-Bus service must be enabled so home-manager can apply GTK/dconf
-  # settings during activation (otherwise: "The name is not activatable").
+  # settings during activation.
   programs.dconf.enable = true;
 
   # ---------------------------------------------------------------------------
@@ -143,12 +143,16 @@
 
   services.fstrim.enable = true;
 
+  # Install brightnessctl's udev rules so users in the "video" group can set
+  # backlight brightness without root (used by waybar's backlight module).
+  services.udev.packages = [ pkgs.brightnessctl ];
+
   # ---------------------------------------------------------------------------
   # Graphics
   # ---------------------------------------------------------------------------
   # Shared graphics enablement. Integrated-GPU video acceleration is selected
   # by host.gpu: intel gets the i965 VAAPI driver; amd works out of the box via
-  # mesa; nvidia is configured in the host's own configuration.nix.
+  # mesa; nvidia is configured in the host's own configuration.nix (See readme).
   hardware.graphics = {
     enable = true;
     extraPackages = with pkgs;

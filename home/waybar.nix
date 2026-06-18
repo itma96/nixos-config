@@ -11,9 +11,9 @@
         height = 36;
         spacing = 4;
         reload_style_on_change = true;
-        modules-left = [ "hyprland/workspaces" "mpris" "custom/music-viz" ];
+        modules-left = [ "hyprland/workspaces" "mpris" ];
         modules-center = [ "hyprland/window" ];
-        modules-right = [ "pulseaudio" "network" "cpu" "memory" "custom/temps" "clock" "tray" ];
+        modules-right = [ "backlight" "pulseaudio" "network" "cpu" "memory" "custom/temps" "battery" "hyprland/language" "clock" "tray" "custom/power" ];
 
         "hyprland/workspaces" = {
           "format" = "{id}";
@@ -33,24 +33,31 @@
         };
 
         "mpris" = {
-          "format" = "{player_icon}";
-          "format-paused" = "";
-          "format-stopped" = "";
-          "player-icons" = {
-            "default" = "";
-            "mpv" = "🎵";
-          };
-          "on-click" = "playerctl play-pause";
+          "format" = "󰎆 {title} — {artist}";
+          "format-paused" = "󰏤 {title} — {artist}";
+          "format-stopped" = "";          # hide when nothing is loaded
+          "max-length" = 40;
+          "on-click" = "playerctl play-pause";   # click to toggle play/pause
+          "on-scroll-up" = "playerctl next";
+          "on-scroll-down" = "playerctl previous";
           "tooltip-format" = "{player}: {title} - {artist}";
         };
 
         "pulseaudio" = {
           "format" = "{icon} {volume}%";
-          "format-muted" = " Muted";
+          "format-muted" = "󰖁 Muted";
           "format-icons" = {
-            "default" = [ "" "" "" ];
+            "default" = [ "󰕿" "󰖀" "󰕾" ];
           };
           "on-click" = "pwvucontrol";
+        };
+
+        "backlight" = {
+          "format" = "{icon} {percent}%";
+          "format-icons" = [ "󰃞" "󰃟" "󰃠" ];
+          "on-scroll-up" = "brightnessctl set +5%";
+          "on-scroll-down" = "brightnessctl set 5%-";
+          "tooltip" = false;
         };
 
         "network" = {
@@ -84,14 +91,24 @@
           "on-click" = "kitty -e bash -c 'sensors; read'";
         };
 
-        "custom/music-viz" = {
-          "exec" = "waybar-music-viz";
-          "format" = "{}";
-          "interval" = 1;
+        "battery" = {
+          "states" = {
+            "warning" = 30;
+            "critical" = 15;
+          };
+          "format" = "{icon} {capacity}%";
+          "format-charging" = "󰂄 {capacity}%";
+          "format-plugged" = "󰚥 {capacity}%";
+          "format-full" = "󰁹 {capacity}%";
+          "format-icons" = [ "󰂎" "󰁺" "󰁻" "󰁼" "󰁽" "󰁾" "󰁿" "󰂀" "󰂁" "󰂂" "󰁹" ];
+          "tooltip-format" = "{capacity}% — {timeTo}\n{power}W";
+        };
+
+        "hyprland/language" = {
+          "format" = "󰌌 {short}";
+          # Cycle through host.keyboardLayout (e.g. gb -> us -> gb) on click.
+          "on-click" = "hyprctl switchxkblayout all next";
           "tooltip" = false;
-          "on-click" = "playerctl play-pause";
-          "on-scroll-up" = "playerctl next";
-          "on-scroll-down" = "playerctl previous";
         };
 
         "clock" = {
@@ -115,6 +132,12 @@
         "tray" = {
           "icon-size" = 16;
           "spacing" = 10;
+        };
+
+        "custom/power" = {
+          "format" = "󰐥";
+          "tooltip" = false;
+          "on-click" = "wlogout";   # opens the graphical power menu (also SUPER+X)
         };
 
       };
@@ -157,12 +180,33 @@
       }
 
       #cpu, #memory, #custom-temps, #pulseaudio,
-      #network, #clock, #mpris, #custom-music-viz {
+      #network, #clock, #mpris, #language,
+      #backlight, #battery, #custom-power {
         padding: 4px 10px;
         margin: 4px 3px;
         background: @surface0;
         color: @text;
         border-radius: 4px;
+      }
+
+      #battery.charging {
+        color: @green;
+      }
+      #battery.warning:not(.charging) {
+        color: @yellow;
+      }
+      #battery.critical:not(.charging) {
+        background: @red;
+        color: @base;
+        animation: temp-warning 1s ease-in-out infinite alternate;
+      }
+
+      #custom-power {
+        color: @red;
+      }
+      #custom-power:hover {
+        background: @red;
+        color: @base;
       }
 
       #custom-temps.critical {
