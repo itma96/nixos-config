@@ -26,7 +26,9 @@ in
       # Use KDE6 version for better Wayland support.
       package = pkgs.kdePackages.sddm;
 
-      theme = "catppuccin-mocha";
+      # Theme dir is named "<flavor>-<accent>"; catppuccin-sddm defaults to the
+      # mauve accent, so the mocha theme installs as catppuccin-mocha-mauve.
+      theme = "catppuccin-mocha-mauve";
 
       wayland = {
         enable = true;
@@ -41,7 +43,7 @@ in
         };
 
         Theme = {
-          Current = "catppuccin-mocha";
+          Current = "catppuccin-mocha-mauve";
           ThemeDir = "/run/current-system/sw/share/sddm/themes";
           FacesDir = "/var/lib/AccountsService/icons";
           CursorTheme = "catppuccin-mocha-dark-cursors";
