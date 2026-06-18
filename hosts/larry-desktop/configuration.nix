@@ -7,18 +7,13 @@
     ./system-packages.nix # System-wide packages
     ./mounts.nix # Filesystem mount configuration
     ./home.nix # Home-manager configuration
-    ../../modules/defaults.nix # host.* capability options (gpu, gaming, keyboardLayout)
+    ./host.nix # this host's capability profile (host.*)
+    ../../modules/host.nix # host.* capability options schema (gpu, gaming, keyboardLayout)
     ../../modules/sddm.nix # SDDM display manager with Catppuccin theme
     # ./ollama.nix # Local AI model server (heavy build!)
   ];
 
-  # Host capability profile (overrides modules/defaults.nix). Read by the
-  # shared home modules via osConfig.host.* — same pattern as every host.
-  host = {
-    gpu = "nvidia";
-    gaming = true;
-    keyboardLayout = "us";
-  };
+  # Capability profile values live in ./host.nix (schema in modules/host.nix).
   services.xserver.xkb.layout = config.host.keyboardLayout; # single source: X/greeter
 
   # Bootloader - systemd-boot is simpler than GRUB

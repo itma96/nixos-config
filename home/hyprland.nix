@@ -1,4 +1,4 @@
-# osConfig is the NixOS system config (host.* lives in modules/defaults.nix);
+# osConfig is the NixOS system config (host.* lives in modules/host.nix);
 # config here is home-manager's own config, used for the keybind help script.
 { pkgs, pkgs-unstable, config, osConfig, ...}:
 

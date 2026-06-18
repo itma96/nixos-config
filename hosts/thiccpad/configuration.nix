@@ -4,6 +4,7 @@
 {
   imports = [
     ./hardware-configuration.nix
+    ./host.nix                    # this host's capability profile (host.*)
     ../../modules/common.nix
   ];
 
@@ -22,15 +23,8 @@
   ];
   environment.variables.LIBVA_DRIVER_NAME = "i965";
 
-  # --- Host capability profile (overrides modules/defaults.nix) ---
-  # gpu defaults to "intel" and gaming to false, which already suit this
-  # laptop; only the keyboard layout differs from the defaults.
-  host = {
-    gpu = "intel";
-    keyboardLayout = "gb";   # drives X/XWayland, the SDDM greeter, and Hyprland
-  };
-
   # --- Locale / keyboard (preserved from the fresh install) ---
+  # Capability profile (incl. keyboardLayout) lives in ./host.nix. The
   # X/XWayland xkb layout is derived from host.keyboardLayout in common.nix;
   # only the TTY console keymap (different naming) is set explicitly here.
   time.timeZone = "Europe/Bucharest";

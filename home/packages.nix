@@ -1,5 +1,5 @@
 # osConfig is the NixOS system config, passed to home modules by home-manager
-# when it runs as a NixOS module. host.* is declared in modules/defaults.nix.
+# when it runs as a NixOS module. host.* is declared in modules/host.nix.
 {pkgs, pkgs-unstable, lib, osConfig, ...}:
 
 {

@@ -3,8 +3,8 @@
 
 {
   imports = [
-    ./defaults.nix   # host.* capability options (gpu, gaming, keyboardLayout)
-    ./sddm.nix       # SDDM display manager (shared, host-agnostic)
+    ./host.nix   # host.* capability options schema (gpu, gaming, keyboardLayout)
+    ./sddm.nix   # SDDM display manager (shared, host-agnostic)
   ];
 
   networking.hostName = hostname;
