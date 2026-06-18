@@ -1,5 +1,5 @@
 # hosts/thiccpad/host.nix - Capability/setup profile for the Lenovo ThinkPad X230.
-# Concrete values for the schema in modules/host.nix; read by shared modules
+# Overrides values in modules/host.nix; read by shared modules
 # via config.host.* (system) and osConfig.host.* (home-manager).
 {
   host = {

@@ -1,4 +1,4 @@
-# modules/host.nix - Host options (with sensible defaults).
+# modules/host.nix - Host options schema (with sensible defaults).
 #
 # Declares the `host.*` namespace that describes what a machine *is* (GPU,
 # whether it wants gaming packages, keyboard layout, ...). Modules branch on
