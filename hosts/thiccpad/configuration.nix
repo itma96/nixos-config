@@ -16,21 +16,8 @@
     useOSProber = false;
   };
 
-  # --- Graphics: Intel HD 4000 (Ivy Bridge) ---
-  # i915 auto-loads; add VAAPI for hardware video decode.
-  hardware.graphics.extraPackages = with pkgs; [
-    intel-vaapi-driver     # i965 driver, needed for Ivy Bridge
-    libvdpau-va-gl
-  ];
-  environment.variables.LIBVA_DRIVER_NAME = "i965";
-
-  # --- Locale / keyboard (preserved from the fresh install) ---
-  # Capability profile (incl. keyboardLayout) lives in ./host.nix. The
-  # X/XWayland xkb layout is derived from host.keyboardLayout in common.nix;
-  # only the TTY console keymap (different naming) is set explicitly here.
-  time.timeZone = "Europe/Bucharest";
-  i18n.defaultLocale = "en_US.UTF-8";
-  console.keyMap = "uk";
+  # Graphics (Intel HD 4000 / i965 VAAPI) and locale/keyboard/timezone are all
+  # driven by ./host.nix and applied in common.nix. i915 auto-loads.
 
   # --- Power management (ThinkPad) ---
   services.tlp = {

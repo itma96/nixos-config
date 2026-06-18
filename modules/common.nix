@@ -1,5 +1,5 @@
 # modules/common.nix - Shared system + home-manager config, parametrized per host.
-{ config, pkgs, pkgs-unstable, theme, catppuccin, hostname, ... }:
+{ config, lib, pkgs, pkgs-unstable, theme, catppuccin, ... }:
 
 {
   imports = [
@@ -8,7 +8,12 @@
     ./sddm.nix   # SDDM display manager (shared, host-agnostic)
   ];
 
-  networking.hostName = hostname;
+  networking.hostName = config.host.hostname;
+
+  # Host facts applied from the host's host.nix profile.
+  time.timeZone = config.host.timezone;
+  i18n.defaultLocale = config.host.locale;
+  console.keyMap = config.host.consoleKeyMap;
 
   # Keyboard layout for X/XWayland (and, via the sddm module, the greeter).
   # Single source of truth: host.keyboardLayout. Native Wayland/Hyprland reads
@@ -26,9 +31,6 @@
 
   services.resolved.enable = true;
   services.upower.enable = true;
-
-  # NOTE: locale, console keymap, X11 layout and timezone are host-specific
-  # (different machines / keyboards) and are set in each host's configuration.
 
   # Audio via PipeWire
   services.pulseaudio.enable = false;
@@ -90,7 +92,7 @@
         enable = true;
         flavor = "mocha";
       };
-      home.stateVersion = "26.05";
+      home.stateVersion = config.host.stateVersion;
     };
   };
 
@@ -141,8 +143,15 @@
 
   services.fstrim.enable = true;
 
-  # Shared graphics enablement (drivers chosen per-host)
+  # Shared graphics enablement. Integrated-GPU video acceleration is selected
+  # by host.gpu: intel gets the i965 VAAPI driver; amd works out of the box via
+  # mesa; nvidia is configured in the host's own configuration.nix.
   hardware.graphics.enable = true;
+  hardware.graphics.extraPackages = with pkgs;
+    lib.optionals (config.host.gpu == "intel") [ intel-vaapi-driver libvdpau-va-gl ];
+  environment.variables = lib.mkIf (config.host.gpu == "intel") {
+    LIBVA_DRIVER_NAME = "i965";
+  };
 
   # Lean system packages (no NAS/printing) + fonts
   environment.systemPackages = with pkgs; [
@@ -185,5 +194,5 @@
     ];
   };
 
-  system.stateVersion = "26.05";
+  system.stateVersion = config.host.stateVersion;
 }

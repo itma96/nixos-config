@@ -27,10 +27,7 @@
         # --- Lenovo ThinkPad X230 (coreboot + SeaBIOS, legacy boot) ---
         thiccpad = nixpkgs.lib.nixosSystem {
           inherit system;
-          specialArgs = {
-            inherit inputs pkgs-unstable theme catppuccin;
-            hostname = "thiccpad";   # username/identity now lives in hosts/thiccpad/user.nix
-          };
+          specialArgs = { inherit inputs pkgs-unstable theme catppuccin; };
           modules = [
             ./hosts/thiccpad/configuration.nix
             home-manager.nixosModules.home-manager

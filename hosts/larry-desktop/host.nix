@@ -1,10 +1,14 @@
-# hosts/larry-desktop/host.nix - Capability profile for the NVIDIA desktop.
-# Concrete values for the schema declared in modules/host.nix; read by shared
-# modules via config.host.* (system) and osConfig.host.* (home-manager).
+# hosts/larry-desktop/host.nix - Capability/setup profile for the NVIDIA desktop.
+# Concrete values for the schema in modules/host.nix.
 {
   host = {
-    gpu = "nvidia";
+    hostname = "larry-desktop";
+    stateVersion = "25.05";     # installed at 25.05 -- do not change
+    gpu = "nvidia";             # nvidia driver stack lives in configuration.nix
     gaming = true;
     keyboardLayout = "us";
+    consoleKeyMap = "us";
+    timezone = "Europe/London";
+    locale = "en_GB.UTF-8";
   };
 }

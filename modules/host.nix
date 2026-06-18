@@ -13,6 +13,37 @@
 { lib, ... }:
 {
   options.host = {
+    hostname = lib.mkOption {
+      type = lib.types.str;
+      description = "System hostname (networking.hostName).";
+    };
+
+    stateVersion = lib.mkOption {
+      type = lib.types.str;
+      description = ''
+        NixOS/home-manager state version, fixed at install time. Do NOT change
+        it casually -- it pins stateful defaults to the original install.
+      '';
+    };
+
+    timezone = lib.mkOption {
+      type = lib.types.str;
+      default = "UTC";
+      description = "System timezone (time.timeZone).";
+    };
+
+    locale = lib.mkOption {
+      type = lib.types.str;
+      default = "en_US.UTF-8";
+      description = "Default locale (i18n.defaultLocale).";
+    };
+
+    consoleKeyMap = lib.mkOption {
+      type = lib.types.str;
+      default = "us";
+      description = "TTY console keymap (console.keyMap); naming differs from keyboardLayout.";
+    };
+
     keyboardLayout = lib.mkOption {
       type = lib.types.str;
       default = "us";
