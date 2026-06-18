@@ -46,9 +46,9 @@
 
         "pulseaudio" = {
           "format" = "{icon} {volume}%";
-          "format-muted" = " Muted";
+          "format-muted" = "󰖁 Muted";
           "format-icons" = {
-            "default" = [ "" "" "" ];
+            "default" = [ "󰕿" "󰖀" "󰕾" ];
           };
           "on-click" = "pwvucontrol";
         };
