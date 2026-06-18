@@ -42,7 +42,6 @@ sudo systemctl start nixos-upgrade.service
 ```bash
 screenshot select|full      # Screenshots
 create-env                  # Environment setup
-lametric-notify "message"   # Device notifications
 waybar-temps               # Temperature monitoring
 find-temp-sensors          # Discover sensors
 ```
