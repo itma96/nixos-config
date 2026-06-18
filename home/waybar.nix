@@ -13,7 +13,7 @@
         reload_style_on_change = true;
         modules-left = [ "hyprland/workspaces" "mpris" ];
         modules-center = [ "hyprland/window" ];
-        modules-right = [ "backlight" "pulseaudio" "network" "cpu" "memory" "custom/temps" "battery" "clock" "tray" "custom/power" ];
+        modules-right = [ "backlight" "pulseaudio" "network" "cpu" "memory" "custom/temps" "battery" "hyprland/language" "clock" "tray" "custom/power" ];
 
         "hyprland/workspaces" = {
           "format" = "{id}";
@@ -104,6 +104,13 @@
           "tooltip-format" = "{capacity}% — {timeTo}\n{power}W";
         };
 
+        "hyprland/language" = {
+          "format" = "󰌌 {short}";
+          # Cycle through host.keyboardLayout (e.g. gb -> us -> gb) on click.
+          "on-click" = "hyprctl switchxkblayout all next";
+          "tooltip" = false;
+        };
+
         "clock" = {
           "format" = " {:%H:%M}";
           "tooltip-format" = "<big>{:%A, %d %B %Y}</big>\n<tt><small>{calendar}</small></tt>";
@@ -173,7 +180,7 @@
       }
 
       #cpu, #memory, #custom-temps, #pulseaudio,
-      #network, #clock, #mpris,
+      #network, #clock, #mpris, #language,
       #backlight, #battery, #custom-power {
         padding: 4px 10px;
         margin: 4px 3px;
