@@ -43,12 +43,63 @@ let
   # "active keymap" line is representative.
   kbLayoutScript = pkgs.writeShellScriptBin "kb-layout" ''
     #!/usr/bin/env bash
+    # Maps hyprctl's "active keymap" full name (e.g. "English (UK)") to a
+    # flag + short code. Case is matched on the description; specific regional
+    # variants come before their generic language so e.g. Swiss German -> CH.
     km=$(hyprctl devices | grep -m1 "active keymap:" | sed 's/.*active keymap:[[:space:]]*//')
     case "$km" in
-      *UK*) echo "🇬🇧 GB" ;;
-      *US*) echo "🇺🇸 US" ;;
-      "")   echo "󰌌 ??" ;;
-      *)    echo "󰌌 $(echo "$km" | cut -c1-2 | tr '[:lower:]' '[:upper:]')" ;;
+      # --- English variants ---
+      *UK*)             echo "🇬🇧 GB" ;;
+      *Canad*)          echo "🇨🇦 CA" ;;
+      *Australia*)      echo "🇦🇺 AU" ;;
+      *Brazil*)         echo "🇧🇷 BR" ;;
+      *US*)             echo "🇺🇸 US" ;;
+      # --- German / French regional (before the generic language) ---
+      *Switzerland*|*Swiss*) echo "🇨🇭 CH" ;;
+      *Austria*)        echo "🇦🇹 AT" ;;
+      *German*)         echo "🇩🇪 DE" ;;
+      *French*)         echo "🇫🇷 FR" ;;
+      # --- Other European ---
+      *Spanish*)        echo "🇪🇸 ES" ;;
+      *Italian*)        echo "🇮🇹 IT" ;;
+      *Portuguese*)     echo "🇵🇹 PT" ;;
+      *Dutch*)          echo "🇳🇱 NL" ;;
+      *Belgian*)        echo "🇧🇪 BE" ;;
+      *Romanian*)       echo "🇷🇴 RO" ;;
+      *Polish*)         echo "🇵🇱 PL" ;;
+      *Czech*)          echo "🇨🇿 CZ" ;;
+      *Slovak*)         echo "🇸🇰 SK" ;;
+      *Hungarian*)      echo "🇭🇺 HU" ;;
+      *Greek*)          echo "🇬🇷 GR" ;;
+      *Turkish*)        echo "🇹🇷 TR" ;;
+      *Swedish*)        echo "🇸🇪 SE" ;;
+      *Norwegian*)      echo "🇳🇴 NO" ;;
+      *Danish*)         echo "🇩🇰 DK" ;;
+      *Finnish*)        echo "🇫🇮 FI" ;;
+      *Icelandic*)      echo "🇮🇸 IS" ;;
+      *Estonian*)       echo "🇪🇪 EE" ;;
+      *Latvian*)        echo "🇱🇻 LV" ;;
+      *Lithuanian*)     echo "🇱🇹 LT" ;;
+      *Bulgarian*)      echo "🇧🇬 BG" ;;
+      *Croatian*)       echo "🇭🇷 HR" ;;
+      *Serbian*)        echo "🇷🇸 RS" ;;
+      *Slovenian*)      echo "🇸🇮 SI" ;;
+      *Ukrainian*)      echo "🇺🇦 UA" ;;
+      *Russian*)        echo "🇷🇺 RU" ;;
+      # --- Middle East / Asia ---
+      *Hebrew*)         echo "🇮🇱 IL" ;;
+      *Arabic*)         echo "🇸🇦 AR" ;;
+      *Persian*)        echo "🇮🇷 IR" ;;
+      *Japanese*)       echo "🇯🇵 JP" ;;
+      *Korean*)         echo "🇰🇷 KR" ;;
+      *Chinese*)        echo "🇨🇳 CN" ;;
+      *Thai*)           echo "🇹🇭 TH" ;;
+      *Vietnamese*)     echo "🇻🇳 VN" ;;
+      *Indian*|*Hindi*) echo "🇮🇳 IN" ;;
+      # --- Fallbacks ---
+      *English*)        echo "🇬🇧 EN" ;;
+      "")               echo "󰌌 ??" ;;
+      *)                echo "󰌌 $(echo "$km" | cut -c1-2 | tr '[:lower:]' '[:upper:]')" ;;
     esac
   '';
 
