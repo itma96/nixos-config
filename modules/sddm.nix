@@ -68,7 +68,6 @@ in
           DefaultPath = "/run/current-system/sw/bin";
           # Hide service/build accounts (nixbld1..N, daemons) from the greeter:
           # they all use the nologin shell, while real users use a login shell.
-          # MinimumUid alone can't catch nixbld users (uid 30001+ > MinimumUid).
           HideShells = "/run/current-system/sw/bin/nologin";
           HideUsers = "";
           MaximumUid = 60513;
@@ -88,7 +87,7 @@ in
     (catppuccin-sddm.override {
       flavor = "mocha";
       fontSize = "9";
-      background = "${../wallpapers/f1-3.png}";
+      background = "${config.home.homeDirectory}/nixos-config/wallpapers/tree-fantasy-landscape.jpg";
       loginBackground = true;
     })
     libsForQt5.qt5.qtquickcontrols2
@@ -106,7 +105,7 @@ in
   #
   # NOTE: the Catppuccin theme doesn't render a layout selector, so this is now
   # mainly a safety net -- it keeps the greeter's keymap correct if SDDM ever 
-  # falls back to its embedded (Breeze) theme. Kept intentionally; harmless no-op under the themed greeter.
+  # falls back to its embedded (Breeze) theme.
   systemd.services.display-manager.environment = {
     XKB_DEFAULT_LAYOUT = config.services.xserver.xkb.layout;
     XKB_DEFAULT_VARIANT = config.services.xserver.xkb.variant;
