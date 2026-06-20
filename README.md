@@ -47,7 +47,7 @@ This NixOS configuration brings together carefully chosen tools to create a seam
 
 | Category          | Component                                                                                              |
 | ----------------- | ------------------------------------------------------------------------------------------------------ |
-| **Core System**   | **OS:** [NixOS](https://nixos.org/) 26.05 (+ unstable overlay) │ **WM:** [Hyprland](./home/hyprland.nix) │ **Audio:** [PipeWire](https://pipewire.org/) |
+| **Core System**   | **OS:** [NixOS](https://nixos.org/) 26.05 │ **WM:** [Hyprland](./home/hyprland.nix) │ **Audio:** [PipeWire](https://pipewire.org/) |
 | **Login**         | **Display Manager:** [SDDM](./modules/sddm.nix) (Wayland/kwin greeter, Catppuccin Mocha) |
 | **Visuals**       | **Bar:** [Waybar](./home/waybar.nix) │ **Lock Screen:** [Hyprlock](./home/hyprlock.nix) │ **Wallpaper:** [awww](./home/service.nix) (animated) |
 | **Terminal & Shell** | **Terminal:** [Kitty](./home/kitty.nix) │ **Shell:** [Zsh](./home/shell.nix) + [Oh My Zsh](https://ohmyz.sh/) │ **Prompt:** [Starship](https://starship.rs/) |
@@ -133,9 +133,9 @@ So a host file is tiny and declarative — e.g. [`hosts/thiccpad/host.nix`](./ho
 host = {
   hostname = "thiccpad";
   timezone = "Europe/Bucharest";
-  keyboardLayout = "gb,us";   # switchable UK/US, UK default
+  keyboardLayout = "gb,us";
   consoleKeyMap = "uk";
-  gpu = "intel";              # Intel HD 4000 → i965 VAAPI
+  gpu = "intel";
   development = true;
   stateVersion = "26.05";
 };
@@ -314,7 +314,7 @@ This configuration supports managing sensitive information like API keys through
 
 GPU handling is driven by the `host.gpu` enum (`intel` / `amd` / `nvidia`) so each machine gets the right setup without touching shared code:
 
-- **intel** (e.g. `thiccpad`) — `modules/common.nix` installs the i965 VAAPI driver (`intel-vaapi-driver`, `libvdpau-va-gl`) and sets `LIBVA_DRIVER_NAME=i965`. Works out of the box.
+- **intel** — `modules/common.nix` installs the i965 VAAPI driver (`intel-vaapi-driver`, `libvdpau-va-gl`) and sets `LIBVA_DRIVER_NAME=i965`. Works out of the box.
 - **amd** — works out of the box via mesa; no extra config needed.
 - **nvidia** — the proprietary driver stack lives in the host's **own** `configuration.nix`, not in shared modules.
 
@@ -347,10 +347,9 @@ sudo nixos-generate-config --show-hardware-config > hosts/<your-host>/hardware-c
 
 ### Step 3: Rebuild the System
 
-Build a host by name (the flake currently defines `thiccpad`):
+Build a host by name (e.g `thiccpad`):
 
 ```bash
-# ThinkPad X230
 sudo nixos-rebuild switch --flake ~/nixos-config#thiccpad
 ```
 
@@ -468,17 +467,13 @@ The `thiccpad` host is the minimal, known-good reference to copy from.
 - **Secret management** — simple, git-safe handling of API keys
 
 ### GitHub Topics
-`nixos` `hyprland` `wayland` `flakes` `home-manager` `catppuccin` `catppuccin-mocha` `multi-host` `linux-desktop` `dotfiles` `declarative-configuration` `wayland-compositor` `nix-flakes` `desktop-environment` `coreboot` `thinkpad-x230` `waybar` `kitty-terminal` `developer-tools` `direnv` `development-environment` `reproducible-builds` `project-templates`
+`nixos` `hyprland` `wayland` `flakes` `home-manager` `catppuccin` `catppuccin-mocha` `multi-host` `linux-desktop` `dotfiles` `declarative-configuration` `wayland-compositor` `nix-flakes` `desktop-environment` `coreboot` `waybar` `kitty-terminal` `developer-tools` `direnv` `development-environment` `reproducible-builds` `project-templates`
 
 ---
 
 ## 🙏 Acknowledgements
 
-This configuration wouldn't exist without the incredible work and documentation from the community. Huge thanks to:
-- This setup began as a fork of [lawrab/nixos-config](https://github.com/lawrab/nixos-config) before being reworked into a multi-host flake
-- The [NixOS Wiki](https://nixos.wiki/) and its contributors
-- The [Hyprland Wiki](https://wiki.hyprland.org/)
-- The passionate NixOS, Hyprland, and Linux communities on Reddit, Discord, and beyond
+This setup began as a fork of [lawrab/nixos-config](https://github.com/lawrab/nixos-config) before being reworked into a multi-host flake.
 
 ---
 
