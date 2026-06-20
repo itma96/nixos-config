@@ -6,7 +6,7 @@
 sudo nixos-rebuild switch
 
 # Apply with explicit flake path
-sudo nixos-rebuild switch --flake ~/nixos-config#larry-desktop
+sudo nixos-rebuild switch --flake ~/nixos-config#thiccpad
 
 # Test changes without applying
 sudo nixos-rebuild dry-build

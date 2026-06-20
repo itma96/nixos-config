@@ -23,8 +23,8 @@ This is a personal NixOS configuration repository using flakes and Home Manager 
 - Custom scripts using `writeShellScriptBin` pattern
 
 ## Target System
-- Hostname: `larry-desktop`
+- Hostname: `thiccpad` (coreboot + SeaBIOS Lenovo ThinkPad X230, legacy/GRUB boot)
 - Platform: x86_64-linux
-- Graphics: NVIDIA proprietary drivers
+- Graphics: Intel HD 4000 (Ivy Bridge), i965 VAAPI
 - Audio: PipeWire
 - Desktop: Hyprland with XWayland compatibility

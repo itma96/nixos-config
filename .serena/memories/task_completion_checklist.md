@@ -17,7 +17,7 @@ sudo nixos-rebuild dry-build
 sudo nixos-rebuild switch
 
 # Or with explicit path
-sudo nixos-rebuild switch --flake ~/nixos-config#larry-desktop
+sudo nixos-rebuild switch --flake ~/nixos-config#thiccpad
 ```
 
 ### 3. Verify System State

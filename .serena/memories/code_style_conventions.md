@@ -20,7 +20,7 @@
 - Use `writeShellScriptBin` for custom scripts
 
 ## Naming Conventions
-- Kebab-case for hostnames: `larry-desktop`
+- Kebab-case for hostnames: `thiccpad`
 - Snake_case for Nix variables: `pkgs-unstable`
 - Descriptive module names: `waybar.nix`, `hyprland.nix`
 

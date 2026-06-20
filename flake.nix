@@ -34,17 +34,6 @@
             catppuccin.nixosModules.catppuccin
           ];
         };
-
-        # --- Original desktop config: parked (NVIDIA/UEFI), relocated ---
-        larry-desktop = nixpkgs.lib.nixosSystem {
-          inherit system;
-          specialArgs = { inherit inputs pkgs-unstable theme catppuccin; };
-          modules = [
-            ./hosts/larry-desktop/configuration.nix
-            home-manager.nixosModules.home-manager
-            catppuccin.nixosModules.catppuccin
-          ];
-        };
       };
     };
 }
