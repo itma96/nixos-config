@@ -1,27 +1,18 @@
 <div align="center">
 
-# NixOS Configuration with Hyprland - A Declarative Desktop Journey
+# NixOS Configuration with Hyprland
 
-⚠️ **GPU Undervolting Warning**: This configuration includes GPU undervolting settings that automatically limit the NVIDIA GPU clock speed to 1905 MHz. This is configured for a specific hardware setup and may not be suitable for all systems. See the [GPU Configuration section](#-gpu-configuration--undervolting) below for instructions on how to disable or modify this setting.
-
-**Welcome to my personal NixOS and Linux customisation adventure!**
-
-This repository is the living blueprint of my desktop, crafted with [NixOS](https://nixos.org/) and [Hyprland](https://hyprland.org/). It's a constantly evolving setup designed for a lightweight, keyboard-driven, and visually cohesive Wayland desktop experience with flakes, Home Manager, and comprehensive dotfiles.
+This repository is the living blueprint of my desktops, crafted with [NixOS](https://nixos.org/) and [Hyprland](https://hyprland.org/). It's a constantly evolving, **multi-host** flake designed for a lightweight, keyboard-driven, and visually cohesive Wayland desktop experience with Home Manager, comprehensive dotfiles, and a clean capability-based architecture.
 
 </div>
 
 <div align="center">
 
-[![NixOS](https://img.shields.io/badge/NixOS-unstable-blue?logo=nixos&style=for-the-badge)](https://nixos.org/channels/nixos-unstable)
+[![NixOS](https://img.shields.io/badge/NixOS-26.05-blue?logo=nixos&style=for-the-badge)](https://nixos.org/)
 [![Hyprland](https://img.shields.io/badge/Hyprland-Window%20Manager-8c8cff?logo=linux&style=for-the-badge)](https://hyprland.org/)
 [![Flakes](https://img.shields.io/badge/Nix-Flakes-blueviolet?logo=nixos&style=for-the-badge)](https://nixos.wiki/wiki/Flakes)
 [![Home Manager](https://img.shields.io/badge/Home%20Manager-Enabled-brightgreen?logo=nixos&style=for-the-badge)](https://github.com/nix-community/home-manager)
 [![Catppuccin](https://img.shields.io/badge/Catppuccin-Mocha-f5c2e7?logo=catppuccin&style=for-the-badge)](https://catppuccin.com/)
-
-[![Licence: MIT](https://img.shields.io/github/license/lawrab/nixos-config?style=for-the-badge)](./LICENSE)
-[![Last Commit](https://img.shields.io/github/last-commit/lawrab/nixos-config?style=for-the-badge)](https://github.com/lawrab/nixos-config/commits/main)
-[![Repo Size](https://img.shields.io/github/repo-size/lawrab/nixos-config?style=for-the-badge)](https://github.com/lawrab/nixos-config)
-[![Maintained](https://img.shields.io/maintenance/yes/2025?style=for-the-badge)](https://github.com/lawrab/nixos-config/commits/main)
 
 </div>
 
@@ -31,16 +22,18 @@ This repository is the living blueprint of my desktop, crafted with [NixOS](http
 ---
 
 ## Table of Contents
-- [What's Inside? A Look at the Tech Stack](#-whats-inside-a-look-at-the-tech-stack)
-- [Blueprint: How It's All Organised](#️-blueprint-how-its-all-organised)
-- [Phase 2: Project-Based Development Workflow](#-phase-2-project-based-development-workflow)
+- [What's Inside? A Look at the Tech Stack](#-whats-inside-nixos-hyprland-tech-stack)
+- [Blueprint: How It's All Organised](#️-nixos-configuration-structure--organization)
+- [Multi-Host Architecture: `host.*` & `user.*`](#-multi-host-architecture-host--user)
+- [Project-Based Development Workflow](#-project-based-development-workflow)
 - [Configuration Documentation](#-configuration-documentation)
-- [The Heart of the Look: Theming](#-the-heart-of-the-look-theming)
-- [Using Unstable Packages](#-using-unstable-packages)
+- [The Heart of the Look: Theming](#-the-heart-of-the-look-official-catppuccin-theming)
+- [Package Management Strategy](#-package-management-strategy)
 - [Secrets Management](#-secrets-management)
 - [Network Storage Configuration](#-network-storage-configuration)
-- [GPU Configuration & Undervolting](#-gpu-configuration--undervolting)
+- [GPU Configuration](#️-gpu-configuration)
 - [Installation Guide](#-installation-guide)
+- [Adapting This Repo to a New Host](#-adapting-this-repo-to-a-new-host)
 - [Troubleshooting & FAQ](#-troubleshooting--faq)
 - [A Glimpse of the Desktop](#-a-glimpse-of-the-desktop)
 - [Key Features & Topics](#-key-features--topics)
@@ -55,92 +48,126 @@ This NixOS configuration brings together carefully chosen tools to create a seam
 
 | Category          | Component                                                                                              |
 | ----------------- | ------------------------------------------------------------------------------------------------------ |
-| **Core System**   | **OS:** [NixOS](https://nixos.org/) (Unstable) │ **WM:** [Hyprland](./home/hyprland.nix) │ **Audio:** [PipeWire](https://pipewire.org/)          |
-| **Visuals**       | **Bar:** [Waybar](./home/waybar.nix) │ **Lock Screen:** [Hyprlock](./hyprlock/hyprlock.nix) │ **Wallpaper:** [swww](./swww/swww.nix) |
+| **Core System**   | **OS:** [NixOS](https://nixos.org/) 26.05 (+ unstable overlay) │ **WM:** [Hyprland](./home/hyprland.nix) │ **Audio:** [PipeWire](https://pipewire.org/) |
+| **Login**         | **Display Manager:** [SDDM](./modules/sddm.nix) (Wayland/kwin greeter, Catppuccin Mocha) |
+| **Visuals**       | **Bar:** [Waybar](./home/waybar.nix) │ **Lock Screen:** [Hyprlock](./home/hyprlock.nix) │ **Wallpaper:** [awww](./home/service.nix) (animated) |
 | **Terminal & Shell** | **Terminal:** [Kitty](./home/kitty.nix) │ **Shell:** [Zsh](./home/shell.nix) + [Oh My Zsh](https://ohmyz.sh/) │ **Prompt:** [Starship](https://starship.rs/) |
-| **Tooling**       | **Launcher:** [Wofi](./home/wofi.nix) │ **Notifications:** [Mako](https://github.com/emersion/mako) │ **File Manager:** [Thunar](https://docs.xfce.org/xfce/thunar/start) |
-| **Gaming & Apps** | **Gaming:** Steam, ProtonUp-Qt, Gamemode │ **Image Viewer:** [Loupe](https://gitlab.gnome.org/GNOME/loupe) │ **Passwords:** 1Password |
-| **Audio Production** | **Editing:** [Audacity](https://www.audacityteam.org/), [Reaper](https://www.reaper.fm/) │ **Conversion:** FFmpeg, SoX │ **Playback:** VLC |
+| **Tooling**       | **Launcher:** [Wofi](./home/wofi.nix) │ **Power Menu:** [wlogout](./home/wlogout.nix) │ **Notifications:** [Mako](https://github.com/emersion/mako) │ **File Manager:** [Thunar](https://docs.xfce.org/xfce/thunar/start) |
+| **Apps**          | **Editors:** [Neovim](./home/neovim.nix), [VS Code](./home/vscode.nix) │ **Browsers:** [Brave & Firefox](./home/browsers.nix) │ **Notes:** Obsidian │ **Passwords:** 1Password │ **Media:** VLC, Loupe |
+| **Per-Host Profiles** | **Gaming** (Steam, Proton, gamescope) and **Development** (toolchains, AI CLIs) toggled per machine via `host.gaming` / `host.development` |
 
-*...plus a custom [screenshot script](./home/scripts.nix), hand-picked fonts, and countless quality-of-life tweaks!*
+*...plus custom scripts (screenshot, keyboard-layout indicator, wallpaper rotation, temperature sensors), hand-picked fonts, and countless quality-of-life tweaks!*
 
 ---
 
 ## 🗺️ NixOS Configuration Structure & Organization
 
-This flake-based NixOS configuration is designed with modularity and clarity in mind, making it easy for others to navigate, understand, and adapt.
+This flake is structured as a **multi-host** configuration: shared logic lives in `modules/`, each machine declares only what makes it unique under `hosts/<name>/`, and all user-level dotfiles live in `home/`.
 
 ```
 .
-├── flake.nix                # ❄️ Main flake entrypoint, defines inputs and outputs
-├── configuration.nix        # ⚙️ System-wide settings and module imports
-├── home.nix                 # 🏠 Home Manager integration and user module imports
-├── system-packages.nix      # 📦 System-wide packages (nfs-utils, cifs-utils, etc.)
-├── mounts.nix               # 💾 Network filesystem mounts (NFS/SMB shares)
-├── ollama.nix               # 🤖 Local AI model server configuration (disabled by default)
+├── flake.nix                    # ❄️ Entrypoint: inputs + nixosConfigurations (thiccpad, larry-desktop)
 │
-├── home/                    # 🧑‍💻 User-specific application configs (dotfiles)
-│   ├── browsers.nix         # 🌐 Firefox & Brave browser configuration
-│   ├── hyprland.nix         # 🪟 Window manager rules and keybindings
-│   ├── waybar.nix           # 📊 Status bar modules and styling
-│   ├── packages.nix         # 📦 Essential system packages (lightweight)
-│   ├── direnv.nix           # 🔄 Development environment management
-│   ├── cli-tools.nix        # 🎨 Catppuccin theming for CLI tools
-│   ├── environment.nix      # 🔧 Environment variables and shell setup
-│   ├── shell.nix            # 🐚 Zsh configuration and aliases
-│   ├── gtk.nix              # 🎨 GTK theming with consolidated CSS
-│   ├── scripts.nix          # 📜 Custom shell scripts and utilities
-│   ├── vscode.nix           # 💻 VSCode with direnv integration
-│   └── ...and more application configs
+├── modules/                     # 🧩 Shared, host-agnostic system modules
+│   ├── common.nix               # ⚙️ The base everything imports: Nix, networking, audio,
+│   │                            #     Hyprland, graphics, fonts, Home Manager wiring
+│   ├── host.nix                 # 🏷️ `host.*` options schema (machine capabilities)
+│   ├── user.nix                 # 👤 `user.*` options schema (identity / git)
+│   └── sddm.nix                 # 🔐 SDDM display manager + Catppuccin greeter
 │
-├── dev-templates/           # 🚀 Project-specific development environments
-│   ├── python-ml/           # 🐍 Machine learning environment
-│   ├── python-web/          # 🌐 Web development environment
-│   └── nodejs/              # ⚡ Node.js development environment
+├── hosts/                       # 💻 Per-machine configuration
+│   ├── thiccpad/                #     Lenovo ThinkPad X230 (coreboot+SeaBIOS, GRUB legacy, Intel)
+│   │   ├── configuration.nix    #     Machine-unique: bootloader, TLP/thermald, firewall
+│   │   ├── host.nix             #     Concrete host.* values (intel, dev profile, gb,us layout)
+│   │   ├── user.nix             #     Concrete user.* values (identity)
+│   │   ├── system-packages.nix  #     Extra system packages unique to this host
+│   │   └── hardware-configuration.nix  # 🛠️ Auto-generated by NixOS
+│   └── larry-desktop/           #     Parked reference host (NVIDIA/UEFI, gaming, NAS)
+│       ├── configuration.nix    #     UEFI boot, NVIDIA stack, printing, swapfile
+│       ├── host.nix / user.nix
+│       ├── mounts.nix           #     💾 NFS/SMB network mounts
+│       ├── ollama.nix           #     🤖 Local AI server (disabled by default)
+│       └── system-packages.nix
 │
-├── theme/
-│   └── theme.nix            # 🎨 Fallback colors for non-Catppuccin apps
+├── home/                        # 🧑‍💻 User-specific application configs (dotfiles)
+│   ├── hyprland.nix             # 🪟 Window manager rules and keybindings
+│   ├── waybar.nix               # 📊 Status bar modules and styling
+│   ├── packages.nix             # 📦 User packages (capability-gated via osConfig.host.*)
+│   ├── scripts.nix              # 📜 Custom shell scripts (screenshot, kb-layout, dev-init…)
+│   ├── shell.nix / git.nix / cli-tools.nix / direnv.nix
+│   ├── kitty.nix / vscode.nix / neovim.nix / browsers.nix / 1password.nix
+│   ├── wofi.nix / wlogout.nix / hyprlock.nix / service.nix / gtk.nix
+│   └── environment.nix / default-apps.nix
 │
-└── screenshots/
-    └── hyprland-layout.png  # 🖼️ Desktop preview
+├── dev-templates/               # 🚀 Project-specific development environments
+│   ├── python-ml/  python-web/  nodejs/
+│
+├── theme/theme.nix              # 🎨 Fallback colours for non-Catppuccin apps
+└── wallpapers/                  # 🖼️ Wallpapers (also feeds the SDDM background)
 ```
 
 ---
 
-## 🚀 Phase 2: Project-Based Development Workflow
+## 🧱 Multi-Host Architecture: `host.*` & `user.*`
 
-This configuration implements a **Phase 2** approach to NixOS development environments, moving from system-wide package installation to project-specific, reproducible development environments using Nix flakes and direnv.
+The core idea behind this fork is that **shared modules should never hardcode a hostname, username, or hardware assumption**. Instead, two small typed option schemas describe each machine, and the shared modules branch on those values.
 
-### Why Phase 2?
+### `host.*` — what the machine *is* ([`modules/host.nix`](./modules/host.nix))
 
-**Traditional Approach (Phase 1):**
-- ❌ Heavy system-wide package installation (67+ Python packages)
-- ❌ Slow system rebuilds due to compilation
-- ❌ Version conflicts between projects
-- ❌ Difficult to share exact development environments
+| Option | Type | Purpose |
+|--------|------|---------|
+| `hostname` | str | `networking.hostName` |
+| `timezone` / `locale` | str | `time.timeZone` / `i18n.defaultLocale` |
+| `keyboardLayout` / `keyboardVariant` | str | Single source of truth for XKB — feeds X/XWayland, the SDDM greeter, **and** Hyprland (`input.kb_layout`). Supports comma-separated lists (e.g. `"gb,us"`). |
+| `consoleKeyMap` | str | TTY keymap (naming differs from XKB) |
+| `gpu` | enum `intel`/`amd`/`nvidia` | Selects VAAPI driver + GPU monitoring tool |
+| `gaming` | bool | Enables Steam/Proton/gamescope and friends |
+| `development` | bool | Enables language toolchains + AI coding CLIs |
+| `stateVersion` | str | Pinned at install time — do not change casually |
 
-**Phase 2 Approach:**
-- ✅ **~80% faster system rebuilds** - only essential tools installed globally
-- ✅ **Project isolation** - each project has its own environment
-- ✅ **Reproducible environments** - exact dependencies defined per project
-- ✅ **Instant environment switching** - automatic loading via direnv
-- ✅ **Shareable setups** - teammates get identical environments
+### `user.*` — *who* uses it ([`modules/user.nix`](./modules/user.nix))
 
-### How It Works
+`username`, `group`, `homeDirectory`, `fullName`, `email` — the last two also drive the git identity.
 
-#### 1. Lightweight System Configuration
-The system now only includes essential development tools globally:
+### How it's consumed
+
+- **System / NixOS modules** read these via `config.host.*` / `config.user.*`.
+- **Home Manager modules** read the *same* system values via `osConfig.host.*` / `osConfig.user.*` (Home Manager runs as a NixOS module, so the system config is threaded in as `osConfig`).
+
+So a host file is tiny and declarative — e.g. [`hosts/thiccpad/host.nix`](./hosts/thiccpad/host.nix):
+
 ```nix
-# Only essential tools installed system-wide
-claude-code        # AI coding assistant
-uv                 # Python package manager
-python3            # Base Python interpreter
+host = {
+  hostname = "thiccpad";
+  timezone = "Europe/Bucharest";
+  keyboardLayout = "gb,us";   # switchable UK/US, UK default
+  consoleKeyMap = "uk";
+  gpu = "intel";              # Intel HD 4000 → i965 VAAPI
+  development = true;
+  stateVersion = "26.05";
+};
 ```
 
-All heavy development packages (numpy, pandas, nodejs, etc.) have been moved to project-specific flakes.
+Everything else (Hyprland, Waybar, audio, fonts, Nix settings, Home Manager imports) comes from [`modules/common.nix`](./modules/common.nix) for free.
 
-#### 2. Development Templates
-Pre-configured development environments for common use cases:
+---
+
+## 🚀 Project-Based Development Workflow
+
+This configuration favours **project-specific, reproducible development environments** over heavy system-wide package installation, using Nix flakes and direnv. Global tooling is deliberately lightweight; per-project flakes carry the heavy dependencies.
+
+> The system-wide development toolchain (Python, Node, Go, Rust, compilers, AI coding CLIs) is itself gated behind `host.development` — it only installs on machines that opt in.
+
+**Benefits:**
+- ✅ **Faster system rebuilds** — only essential tools installed globally
+- ✅ **Project isolation** — each project has its own environment
+- ✅ **Reproducible environments** — exact dependencies defined per project
+- ✅ **Instant environment switching** — automatic loading via direnv
+- ✅ **Shareable setups** — collaborators get identical environments
+
+### Development Templates
+
+Pre-configured environments live in [`dev-templates/`](./dev-templates):
 
 | Template | Use Case | Included Packages |
 |----------|----------|-------------------|
@@ -148,198 +175,47 @@ Pre-configured development environments for common use cases:
 | **python-web** | Web Development | flask, django, fastapi, sqlalchemy, postgresql, redis |
 | **nodejs** | JavaScript/TypeScript | nodejs, typescript, vite, eslint, prettier, jest |
 
-#### 3. The `dev-init` Workflow
+### The `dev-init` Workflow
 
-**Quick Start:**
 ```bash
 # Create a new project
 mkdir my-ml-project && cd my-ml-project
 
-# Initialize with template
+# Initialize with a template
 dev-init python-ml
 
-# Environment automatically loads!
-# You now have access to all ML packages
+# direnv loads the environment automatically on cd
 python -c "import numpy; print('NumPy ready!')"
 ```
 
-**What happens behind the scenes:**
-1. `dev-init` copies the appropriate `flake.nix` template
-2. Creates `.envrc` file for direnv integration
-3. Automatically allows direnv to load the environment
-4. Environment becomes active immediately
-
-#### 4. Automatic Environment Management
-
-**Direnv Integration:**
-- **Automatic loading**: Environment activates when entering project directory
-- **Automatic unloading**: Environment deactivates when leaving project
-- **VSCode integration**: Automatic environment detection in editor
-- **Shell integration**: Works seamlessly with bash/zsh
-
-**Example Workflow:**
-```bash
-# Navigate to project - environment loads automatically
-cd ~/projects/my-ml-project
-# → 🐍 Python ML environment loaded
-# → Python: 3.12.x
-# → Available packages: numpy, pandas, scikit-learn...
-
-# Start coding immediately
-jupyter lab
-# All packages available, no installation needed
-
-# Leave project - environment unloads automatically
-cd ~/
-# → Environment deactivated
-```
-
-#### 5. VSCode Integration
-
-The configuration includes automatic VSCode integration:
-- **Direnv extension**: Automatic environment detection
-- **Enhanced Nix support**: Syntax highlighting and language server
-- **Python integration**: Automatic virtual environment detection
-- **Settings sync**: Consistent settings across all development environments
+`dev-init` copies the template's `flake.nix`, writes an `.envrc`, and runs `direnv allow`. Entering the directory loads the environment; leaving it unloads it. VS Code (with the direnv extension) picks the environment up automatically.
 
 ### Creating Custom Templates
 
-**Add your own development environment:**
-
-1. **Create template directory:**
-   ```bash
-   mkdir ~/nixos-config/dev-templates/my-template
-   ```
-
-2. **Create flake.nix:**
-   ```nix
-   {
-     description = "My Custom Development Environment";
-     
-     inputs = {
-       nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-       flake-utils.url = "github:numtide/flake-utils";
-     };
-
-     outputs = { nixpkgs, flake-utils, ... }:
-       flake-utils.lib.eachDefaultSystem (system:
-         let pkgs = nixpkgs.legacyPackages.${system};
-         in {
-           devShells.default = pkgs.mkShell {
-             buildInputs = with pkgs; [
-               # Your packages here
-             ];
-             
-             shellHook = ''
-               echo "🚀 My custom environment loaded"
-               # Your initialization commands
-             '';
-           };
-         });
-   }
-   ```
-
-3. **Use your template:**
-   ```bash
-   dev-init my-template
-   ```
-
-### Advanced Usage
-
-**Manual Environment Management:**
 ```bash
-# Enter environment manually
-nix develop
-
-# Check what's available
-which python
-pip list
-
-# Exit environment
-exit
+mkdir ~/nixos-config/dev-templates/my-template
+$EDITOR ~/nixos-config/dev-templates/my-template/flake.nix   # define devShells.default
+dev-init my-template
 ```
-
-**Environment Customization:**
-```bash
-# Edit project-specific packages
-nano flake.nix
-
-# Reload environment
-direnv reload
-```
-
-**Sharing Environments:**
-```bash
-# Share flake.nix with teammates
-git add flake.nix .envrc
-git commit -m "Add development environment"
-
-# Teammates get identical environment
-git clone project && cd project
-# Environment automatically loads with exact same packages
-```
-
-### Migration Guide
-
-**For existing projects:**
-
-1. **Backup current setup:**
-   ```bash
-   pip freeze > requirements.txt  # Save current packages
-   ```
-
-2. **Initialize development environment:**
-   ```bash
-   dev-init python-ml  # or appropriate template
-   ```
-
-3. **Customize as needed:**
-   ```bash
-   nano flake.nix  # Add any missing packages
-   direnv reload   # Apply changes
-   ```
-
-4. **Verify environment:**
-   ```bash
-   python -c "import your_packages"  # Test imports
-   ```
-
-This Phase 2 approach transforms your system from a "development workstation" to a "development platform" - cleaner, faster, and infinitely more maintainable!
 
 ---
 
 ## 📚 Configuration Documentation
 
-All configuration files include comprehensive inline documentation to help you understand NixOS-specific patterns and quirks. Key files are documented with:
+All configuration files include comprehensive inline documentation to help you understand NixOS-specific patterns and quirks.
 
 ### Core System Files
-- **[`flake.nix`](./flake.nix)** - Main flake configuration with binary caches, channel mixing, and module organisation
-- **[`configuration.nix`](./configuration.nix)** - System-wide settings including bootloader, networking, audio, graphics, and user management
-- **[`home.nix`](./home.nix)** - Home Manager integration and user module imports
+- **[`flake.nix`](./flake.nix)** — inputs (nixpkgs 26.05, nixpkgs-unstable, home-manager, catppuccin) and the `nixosConfigurations` for each host
+- **[`modules/common.nix`](./modules/common.nix)** — the shared system base: Nix settings, networking, PipeWire, Hyprland, portals, graphics, fonts, virtualisation, and the Home Manager block
+- **[`modules/host.nix`](./modules/host.nix)** / **[`modules/user.nix`](./modules/user.nix)** — the option schemas described above
+- **[`modules/sddm.nix`](./modules/sddm.nix)** — SDDM display manager with the Catppuccin Mocha greeter
 
 ### Key User Configuration Files
-- **[`home/browsers.nix`](./home/browsers.nix)** - Consolidated Firefox and Brave configuration with matching settings
-- **[`home/packages.nix`](./home/packages.nix)** - User packages organized by category (utilities, development, gaming, etc.)
-- **[`home/environment.nix`](./home/environment.nix)** - Environment variables for Wayland compatibility and dark mode
-- **[`home/shell.nix`](./home/shell.nix)** - Zsh configuration with Oh My Zsh, aliases, and shell integrations
-- **[`home/gtk.nix`](./home/gtk.nix)** - GTK theming with consolidated CSS for consistent dark mode
-
-### Application Configurations
-Each configuration file in the `home/` directory includes documentation for:
-- **NixOS-specific patterns** - `writeShellScriptBin`, service integration, and package organization
-- **Wayland-first approach** - Native Wayland tools (Mako, grim/slurp) instead of X11 alternatives
-- **Modular design** - Clean separation of concerns with consolidated configurations
-- **Theme consistency** - Centralized theming system propagated across all applications
-- **Package categorization** - Organized by stability (stable vs unstable) and purpose
-- **Environment variables** - Proper Wayland compatibility and dark mode enforcement
-
-### Recent Optimizations (2025)
-The configuration has been recently optimized for:
-- **Consolidated theming** - GTK CSS shared between GTK3/GTK4, unified dark mode variables
-- **Organized packages** - Categorized by function with clear stable/unstable separation  
-- **Streamlined shell setup** - Unified zsh initialization without conflicts
-- **Browser consolidation** - Firefox and Brave managed together with matching configurations
-- **Environment cleanup** - All user environment variables managed in one location
+- **[`home/hyprland.nix`](./home/hyprland.nix)** — window rules, keybindings, and laptop Fn/media keys
+- **[`home/waybar.nix`](./home/waybar.nix)** — status bar modules (brightness, battery, keyboard-layout indicator, power button…)
+- **[`home/packages.nix`](./home/packages.nix)** — user packages by category, capability-gated through `osConfig.host.*`
+- **[`home/shell.nix`](./home/shell.nix)** — Zsh with Oh My Zsh, aliases, and shell integrations
+- **[`home/gtk.nix`](./home/gtk.nix)** — GTK theming for consistent dark mode
 
 The documentation focuses on **why** things are configured a certain way rather than just **what** each option does, making it easier for others to understand and adapt the configuration.
 
@@ -347,100 +223,57 @@ The documentation focuses on **why** things are configured a certain way rather 
 
 ## 🎨 The Heart of the Look: Official Catppuccin Theming
 
-This configuration now uses the **official [Catppuccin/nix](https://github.com/catppuccin/nix) modules** for consistent theming across all supported applications. The setup provides:
+This configuration uses the **official [Catppuccin/nix](https://github.com/catppuccin/nix) modules** for consistent theming across all supported applications.
 
 ### Official Catppuccin Integration
-- **Centralized theming** via `catppuccin/nix` flake input
-- **System-wide Catppuccin Mocha** color scheme applied consistently
-- **Native module support** for applications like Firefox, Neovim, Kitty, Waybar, and more
-- **Automatic color coordination** - all applications use the same official Catppuccin palette
-
-### Supported Applications with Native Catppuccin Theming
-- **Terminal**: Kitty terminal with Catppuccin Mocha
-- **Editors**: Neovim with official Catppuccin plugin
-- **Browsers**: Firefox with Catppuccin theme
-- **Desktop**: Hyprland window manager borders and styling
-- **Status Bar**: Waybar with Catppuccin CSS integration
-- **CLI Tools**: bat, btop, fzf with matching themes
-- **Development**: VS Code with Catppuccin color profile
+- **Centralized theming** via the `catppuccin/nix` flake input
+- **System-wide Catppuccin Mocha** (mauve accent) applied consistently
+- **Native module support** for Kitty, Neovim, Waybar, Firefox, bat, btop, fzf, and more
+- **SDDM greeter** themed with `catppuccin-mocha-mauve`
 
 ### Fallback Theme System
-The [`theme/theme.nix`](theme/theme.nix) file now serves as a **fallback** for applications that don't yet have official Catppuccin/nix module support (like wofi, thunar, etc.). It contains the official Catppuccin Mocha color definitions for manual theming of unsupported applications.
+[`theme/theme.nix`](./theme/theme.nix) serves as a **fallback** palette for applications without official Catppuccin/nix module support (wofi, etc.). It contains the official Catppuccin Mocha colour definitions for manual theming.
 
 ### Global Theme Configuration
-The theming is controlled through a single `catppuccin` configuration in [`home.nix`](home.nix):
+Theming is enabled in [`modules/common.nix`](./modules/common.nix)'s Home Manager block:
 
 ```nix
 catppuccin = {
   enable = true;
   flavor = "mocha";    # Dark theme
-  accent = "mauve";    # Purple accent color
 };
 ```
 
-This ensures perfect color consistency across the entire desktop environment using the official Catppuccin color specifications.
+This ensures perfect colour consistency across the entire desktop using the official Catppuccin specifications.
 
 ---
 
 ## 📦 Package Management Strategy
 
-This configuration implements a **three-tier package management approach** that balances system stability, development flexibility, and performance.
+This configuration uses a **three-tier** approach that balances stability, flexibility, and performance.
 
-### Package Management Tiers
-
-#### Tier 1: Essential System Packages (Stable Channel)
-**Location:** `home/packages.nix`  
-**Purpose:** Core desktop functionality and utilities
-
-```nix
-# System utilities (stable for reliability)
-- libnotify, pwvucontrol, thunar
-- btop, lm_sensors, eza, bat, fzf
-- Font packages and themes
-```
+#### Tier 1: Essential System Packages (Stable, 26.05)
+**Location:** [`modules/common.nix`](./modules/common.nix) and [`home/packages.nix`](./home/packages.nix)
+Core desktop functionality and utilities pulled from the stable channel for reliability (file manager, CLI tools, fonts, system services).
 
 #### Tier 2: Applications & Tools (Unstable Channel)
-**Location:** `home/packages.nix`  
-**Purpose:** Desktop applications that benefit from latest features
-
-```nix
-# Applications (unstable for latest features)
-- claude-code, steam, discord, obsidian
-- grim, slurp, vlc, reaper
-- Gaming and productivity tools
-```
+**Location:** [`home/packages.nix`](./home/packages.nix)
+Desktop applications that benefit from the latest features (Hyprland, discord, obsidian, screenshot tools, media apps).
 
 #### Tier 3: Development Environments (Project-Specific Flakes)
-**Location:** `dev-templates/` and individual projects  
-**Purpose:** Isolated, reproducible development environments
+**Location:** [`dev-templates/`](./dev-templates) and individual projects
+Isolated, reproducible per-project dependencies (numpy, pandas, node, etc.).
 
-```nix
-# Development packages (project-specific)
-- python packages (numpy, pandas, flask, etc.)
-- nodejs and npm packages
-- Language-specific tools and frameworks
-```
+### Channel Strategy
 
-### The Flake.nix Channel Strategy
-
-The configuration defines two package sources:
-- **`pkgs`** - Stable packages from NixOS 25.05 (system reliability)
-- **`pkgs-unstable`** - Latest packages from nixos-unstable (features & security)
-
-### When to Use Each Approach
-
-| Use Case | Approach | Example |
-|----------|----------|---------|
-| **Core utilities** | Stable packages in `packages.nix` | File manager, terminal tools |
-| **Desktop apps** | Unstable packages in `packages.nix` | Discord, Steam, browsers |
-| **Development** | Project-specific flakes | Python ML, web frameworks |
-| **System tools** | Stable system packages | Network drivers, core services |
+The flake defines two package sources:
+- **`pkgs`** — stable packages from **NixOS 26.05** (system reliability)
+- **`pkgs-unstable`** — latest packages from nixos-unstable (features & security), threaded into Home Manager via `extraSpecialArgs`
 
 ### Adding Packages
 
-#### For System-Wide Packages:
 ```nix
-# In home/packages.nix - add to appropriate section
+# In home/packages.nix - add to the appropriate section
 (with pkgs; [
   your-stable-package    # Stable channel
 ]) ++
@@ -449,440 +282,155 @@ The configuration defines two package sources:
 ])
 ```
 
-#### For Development Packages:
-```bash
-# Use project-specific flakes instead
-dev-init python-ml     # Get numpy, pandas, etc.
-dev-init nodejs        # Get node, typescript, etc.
-
-# Or create custom template for your specific needs
-```
-
-### Migration from Global Development Packages
-
-**What Changed:**
-- ❌ **Removed:** 67+ Python packages from global installation
-- ❌ **Removed:** Node.js and npm from system packages  
-- ✅ **Added:** Project-specific development environments
-- ✅ **Added:** Automatic environment switching via direnv
-
-**Benefits:**
-- **~80% faster system rebuilds** - no more compiling scientific Python packages
-- **Zero version conflicts** - each project has isolated dependencies
-- **Perfect reproducibility** - exact same environment on every machine
-- **Easier maintenance** - update development tools per-project, not system-wide
-
-### Package Discovery
-
-**Finding packages:**
-```bash
-# Search nixpkgs
-nix search nixpkgs python3Packages.numpy
-
-# Check what's available in templates
-dev-init  # Shows available templates
-
-# Browse template contents
-cat ~/nixos-config/dev-templates/python-ml/flake.nix
-```
-
-This approach gives you the best of all worlds: a fast, stable system with flexible, isolated development environments!
+For development packages, prefer a project-specific flake (`dev-init <template>`) over global installation.
 
 ---
 
 ## 🔒 Secrets Management
 
-This configuration includes support for managing sensitive information like API keys through shell environment variables using a simple `~/.env` file approach.
-
-### How It Works
-
-The system is configured to automatically source a `~/.env` file from your home directory on shell startup (both bash and zsh). This file is not created automatically - you create it yourself when needed.
+This configuration supports managing sensitive information like API keys through a simple `~/.env` file that the shell sources on startup (bash and zsh).
 
 ### Setting Up Secrets
 
-1. **Build your system first:**
-
-```bash
-sudo nixos-rebuild switch --flake ~/nixos-config#larry-desktop
-```
-
-2. **Create your environment file using the provided script:**
-
-```bash
-create-env
-```
-
-This interactive script will prompt you for each environment variable and only add the ones you provide values for.
-
-3. **Or create the file manually:**
-
-```bash
-nano ~/.env
-```
-
-Add your environment variables:
-
-```bash
-# ~/.env - User environment variables
-export ANTHROPIC_API_KEY="your-actual-api-key-here"
-```
-
-4. **Set secure permissions:**
-
-```bash
-chmod 600 ~/.env
-```
-
-5. **Load in current session:**
-
-```bash
-source ~/.env
-```
-
-### Supported Environment Variables
-
-Currently, the configuration supports:
-- `ANTHROPIC_API_KEY` - For Claude AI integration
-
-### Security Notes
-
-- The `.env` file is in your writable home directory, not in the git repository
-- Variables are loaded as environment variables in your shell sessions
-- Only variables you explicitly set are included in the file
-- If you don't need environment variables, the system works perfectly without the file
-- The `create-env` script automatically backs up existing files before recreating
-
----
-
-## 💾 Network Storage Configuration
-
-This configuration includes support for NFS and SMB/CIFS network storage mounts, managed through a dedicated `mounts.nix` file.
-
-### Current Configuration
-
-The repository includes a **personal NFS mount** configured for my specific setup:
-
-- **Mount Point**: `/mnt/rabnas`
-- **NFS Share**: `rabnas.home:/volume1/data`
-- **Auto-mounting**: Mounts automatically when accessed, unmounts after 60 seconds of inactivity
-
-### Using This Repository as a Template
-
-⚠️ **Important**: If you're using this repository as a template, you'll need to modify or remove the NFS configuration:
-
-#### Option 1: Remove NFS Mount (Recommended for most users)
-
-1. **Delete the mount configuration** by removing the `fileSystems` section in [`mounts.nix`](./mounts.nix)
-2. **Keep the file structure** - the empty file won't cause issues
-3. **Remove system packages** (optional) - edit [`system-packages.nix`](./system-packages.nix) to remove `nfs-utils` and `cifs-utils` if you don't need them
-
-#### Option 2: Configure Your Own NFS/SMB Mounts
-
-1. **Edit [`mounts.nix`](./mounts.nix)** and update:
-   - `device = "your-nas-hostname:/path/to/share";` - Replace with your NAS details
-   - `"/mnt/rabnas"` - Change to your preferred mount point
-   - Add additional mounts as needed
-
-2. **Example configurations** are included in the file for:
-   - Additional NFS shares
-   - SMB/CIFS shares with authentication
-
-### Mount Features
-
-- **Auto-mounting**: Uses systemd automount for on-demand mounting
-- **Timeouts**: Reasonable timeouts prevent hanging if NAS is unavailable
-- **No boot mounting**: Mounts won't delay system startup
-- **Automatic unmounting**: Saves resources by unmounting idle shares
-
-### Testing Your Configuration
-
-After rebuilding your system, test the mount:
-
-```bash
-# Check if mount point exists
-ls -la /mnt/rabnas
-
-# Access the share to trigger auto-mount
-cd /mnt/rabnas
-
-# Check mount status
-mount | grep rabnas
-```
-
----
-
-## ⚙️ GPU Configuration & Undervolting
-
-This configuration includes GPU undervolting settings specifically configured for NVIDIA graphics cards. The system automatically limits the GPU clock speed to 1905 MHz on boot.
-
-### Current GPU Configuration
-
-The configuration includes:
-- **Coolbits "28"** - Enables GPU overclocking/undervolting controls
-- **Power Management** - Basic NVIDIA power management features  
-- **Automatic Clock Limiting** - Systemd service that sets GPU clock to 1905 MHz on startup
-
-### ⚠️ Important Hardware Compatibility Notes
-
-**This GPU configuration is specific to my hardware setup and may not be appropriate for your system.** Different graphics cards have different safe operating limits.
-
-### How to Disable GPU Undervolting
-
-If you want to use this configuration but don't want the GPU undervolting, follow these steps:
-
-#### Option 1: Disable the Systemd Service Only
-
-To keep NVIDIA drivers but remove automatic undervolting:
-
-1. **Edit configuration.nix:**
-   ```bash
-   nano ~/nixos-config/configuration.nix
-   ```
-
-2. **Comment out or remove the entire systemd service section:**
-   ```nix
-   # GPU clock speed configuration via systemd service
-   # systemd.services.gpu-undervolt = {
-   #   description = "GPU Undervolting Service";
-   #   after = [ "graphical-session.target" ];
-   #   wantedBy = [ "multi-user.target" ];
-   #   serviceConfig = {
-   #     Type = "oneshot";
-   #     RemainAfterExit = true;
-   #     ExecStart = "/run/current-system/sw/bin/nvidia-smi -lgc 1905";
-   #     User = "root";
-   #   };
-   # };
-   ```
-
-3. **Rebuild your system:**
-   ```bash
-   sudo nixos-rebuild switch
-   ```
-
-#### Option 2: Disable Coolbits (Remove Overclocking Controls)
-
-To also remove the ability to modify GPU clocks manually:
-
-1. **Edit configuration.nix and remove the screenSection:**
-   ```nix
-   # Remove or comment out these lines:
-   # services.xserver.screenSection = ''
-   #   Option "Coolbits" "28"
-   # '';
-   ```
-
-2. **Rebuild your system:**
-   ```bash
-   sudo nixos-rebuild switch
-   ```
-
-#### Option 3: Different Hardware (AMD/Intel)
-
-If you have AMD or Intel graphics instead of NVIDIA:
-
-1. **Remove the entire NVIDIA configuration section** from `configuration.nix`:
-   ```nix
-   # Remove these sections:
-   # services.xserver.videoDrivers = [ "nvidia" ];
-   # services.xserver.screenSection = ''
-   #   Option "Coolbits" "28"
-   # '';
-   # hardware.nvidia = { ... };
-   # systemd.services.gpu-undervolt = { ... };
-   ```
-
-2. **For AMD graphics, add:**
-   ```nix
-   services.xserver.videoDrivers = [ "amdgpu" ];
-   ```
-
-3. **For Intel graphics, add:**
-   ```nix
-   services.xserver.videoDrivers = [ "intel" ];
-   ```
-
-### Modifying Clock Speeds for Your Hardware
-
-If you want to keep undervolting but adjust the clock speed for your specific GPU:
-
-1. **Research your GPU's safe operating limits** using tools like:
-   - `nvidia-smi -q -d CLOCK` - Check current clock speeds
-   - GPU-Z or similar tools to find your card's specifications
-   - Online forums and reviews for your specific GPU model
-
-2. **Edit the clock speed** in the systemd service:
-   ```nix
-   ExecStart = "/run/current-system/sw/bin/nvidia-smi -lgc YOUR_SAFE_CLOCK_SPEED";
-   ```
-
-3. **Test thoroughly** after rebuilding to ensure system stability
-
-### Manual GPU Control
-
-With Coolbits enabled, you can manually control GPU settings using:
-
-- **nvidia-settings** - GUI for GPU configuration
-- **nvidia-smi** - Command line GPU management
-  ```bash
-  nvidia-smi -lgc 1800   # Set graphics clock to 1800 MHz
-  nvidia-smi -q          # Query current GPU status
-  ```
-
----
-
-## 🚀 Installation Guide
-
-Ready to give it a try? Here's how you can get this setup running.
-
-> **Prerequisite:** A running NixOS system with flakes enabled.
-
-### ⚠️ A Note on Build Times
-
-This configuration includes an *optional* setup for the [Ollama](https://ollama.com/) service to run large language models locally.
-
-**Warning:** Building the system with Ollama enabled will trigger a **very long build time** (potentially an hour) for the first installation. This is because it needs to compile the entire CUDA toolkit from source if a pre-built binary is not available for your system.
-
-#### How to Disable Ollama
-
-If you do not want to build with Ollama, you can disable it with a one-line change.
-
-1.  Open the `configuration.nix` file.
-2.  Find the `imports` section at the top of the file.
-3.  Add a `#` to the beginning of the `./ollama.nix` line to comment it out, like so:
-
-    ```nix
-    imports = [
-      ./hardware-configuration.nix
-      ./environment.nix
-      ./home.nix
-    
-      # --- Optional Services ---
-      # Uncomment the line below to enable the Ollama service.
-      # Be aware: this will trigger a very long build the first time.
-      # ./ollama.nix 
-    ];
-    ```
-4.  Save the file and rebuild your system as normal.
-
-### Step 1: Clone the Repository
-
-```bash
-git clone https://github.com/lawrab/nixos-config.git ~/nixos-config
-cd ~/nixos-config
-```
-
-### Step 2: Update the Hostname
-
-My configuration is set up for a machine with the hostname `larry-desktop`. You'll need to change this to match your own.
-
-1.  **Find your hostname:** Run `hostname` in your terminal.
-2.  **Update the flake:** Open `flake.nix` and change `"larry-desktop"` to your hostname.
-
-### Step 3: Configure Environment Variables (Optional - After Build)
-
-If you want to use features that require API keys, you can set them up after building:
-
-1. **Use the interactive script to create your environment file:**
+1. **Build your system first** (see the Installation Guide), then create the env file using the helper script:
    ```bash
    create-env
    ```
+   This interactive script prompts for each supported variable and only writes the ones you provide.
 
 2. **Or create the file manually:**
    ```bash
    nano ~/.env
    chmod 600 ~/.env
-   ```
-
-3. **Load in current session:**
-   ```bash
    source ~/.env
    ```
+   ```bash
+   # ~/.env - User environment variables
+   export ANTHROPIC_API_KEY="your-actual-api-key-here"
+   ```
 
-> **Note:** This step is completely optional. The system will build and work perfectly without any environment variables configured.
+### Security Notes
+- The `.env` file lives in your writable home directory, **not** in the git repository
+- Only variables you explicitly set are included
+- `create-env` backs up any existing file before recreating it
+- The system works perfectly without the file if you don't need secrets
 
-### Step 4: Rebuild the System
+---
 
-There are two ways to apply this configuration:
+## 💾 Network Storage Configuration
 
-#### Method A: The Symlink Approach (Recommended)
+NFS and SMB/CIFS network mounts are supported on the desktop host via [`hosts/larry-desktop/mounts.nix`](./hosts/larry-desktop/mounts.nix). The `thiccpad` laptop intentionally does not mount network storage.
 
-This is the most convenient method for managing your system config. It makes your cloned folder the direct source of truth for NixOS.
+The reference mount (`/mnt/rabnas` → `rabnas.home:/volume1/data`) uses systemd automount: it mounts on access and unmounts after idle, so it never delays boot or hangs if the NAS is offline.
 
-1.  **Back up your current config:**
-    ```bash
-    sudo mv /etc/nixos /etc/nixos.bak
-    ```
-2.  **Create a symbolic link:**
-    ```bash
-    sudo ln -s ~/nixos-config /etc/nixos
-    ```
-3.  **Rebuild your system:**
-    ```bash
-    sudo nixos-rebuild switch
-    ```
+### Using This As A Template
+If you adopt this repo, either **remove** the `fileSystems` section from `mounts.nix` (and drop the import in that host's `configuration.nix`), or **edit** it to point at your own NAS:
 
-#### Method B: The Pure Flake Approach
-
-This method is great if you don't want to touch `/etc/nixos` and prefer to specify the path every time.
-
-```bash
-sudo nixos-rebuild switch --flake ~/nixos-config#your-hostname
+```nix
+device = "your-nas-hostname:/path/to/share";   # NFS
+# ... and update the mount point from "/mnt/rabnas"
 ```
 
-### Step 5: Test the Development Workflow (New in Phase 2)
+---
 
-After rebuilding, test the new development environment system:
+## 🖥️ GPU Configuration
 
-1. **Check that dev-init is available:**
-   ```bash
-   dev-init  # Should show available templates
+GPU handling is driven by the `host.gpu` enum (`intel` / `amd` / `nvidia`) so each machine gets the right setup without touching shared code:
+
+- **intel** (e.g. `thiccpad`) — `modules/common.nix` installs the i965 VAAPI driver (`intel-vaapi-driver`, `libvdpau-va-gl`) and sets `LIBVA_DRIVER_NAME=i965`. Works out of the box.
+- **amd** — works out of the box via mesa; no extra config needed.
+- **nvidia** — the proprietary driver stack lives in the host's **own** `configuration.nix`, not in shared modules.
+
+`host.gpu` also selects the matching GPU monitor (`nvtopPackages.<gpu>`).
+
+### NVIDIA + Undervolting (parked `larry-desktop` only)
+
+The desktop host enables the proprietary NVIDIA driver, 32-bit support for Steam/Proton, `Coolbits "28"`, and a systemd service that pins the GPU clock (`nvidia-smi -lgc 1830`) on boot. **This is hardware-specific** — see [`hosts/larry-desktop/configuration.nix`](./hosts/larry-desktop/configuration.nix). To disable undervolting, remove the `gpu-undervolt` systemd service; to remove overclock controls, drop the `Coolbits` `screenSection`.
+
+---
+
+## 🚀 Installation Guide
+
+> **Prerequisite:** A running NixOS system with flakes enabled.
+
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/itma96/nixos-config.git ~/nixos-config
+cd ~/nixos-config
+```
+
+### Step 2: Provide Your Hardware Config
+
+Each host needs a `hardware-configuration.nix` generated for *your* machine:
+
+```bash
+sudo nixos-generate-config --show-hardware-config > hosts/<your-host>/hardware-configuration.nix
+```
+
+(See [Adapting This Repo to a New Host](#-adapting-this-repo-to-a-new-host) for the full set of files.)
+
+### Step 3: Rebuild the System
+
+Build a specific host by name:
+
+```bash
+# ThinkPad X230
+sudo nixos-rebuild switch --flake ~/nixos-config#thiccpad
+
+# NVIDIA desktop
+sudo nixos-rebuild switch --flake ~/nixos-config#larry-desktop
+```
+
+> Prefer pointing `--flake` at the repo path rather than symlinking `/etc/nixos`, so the cloned folder stays the single source of truth.
+
+### Step 4: Configure Environment Variables (Optional)
+
+After the first build, set up secrets if you need them:
+
+```bash
+create-env          # interactive helper
+# or: nano ~/.env && chmod 600 ~/.env && source ~/.env
+```
+
+### Step 5: Test the Development Workflow (if `host.development` is enabled)
+
+```bash
+dev-init                          # list available templates
+mkdir ~/test-ml && cd ~/test-ml
+dev-init python-ml
+python -c "import numpy, pandas; print('✅ ML environment working!')"
+```
+
+---
+
+## 🧩 Adapting This Repo to a New Host
+
+Because all machine-specific facts live in `host.*` / `user.*`, adding a machine is mechanical:
+
+1. **Create the host directory** `hosts/<name>/` with:
+   - `hardware-configuration.nix` — generated by `nixos-generate-config`
+   - `host.nix` — your `host.*` values (hostname, gpu, layout, profiles, `stateVersion`)
+   - `user.nix` — your `user.*` values (username, full name, email)
+   - `configuration.nix` — imports the four files above **plus** `../../modules/common.nix`, then adds only machine-unique bits (bootloader, drivers, firewall ports)
+   - `system-packages.nix` — extra packages (can be empty)
+
+2. **Register it in [`flake.nix`](./flake.nix)** under `nixosConfigurations`:
+   ```nix
+   <name> = nixpkgs.lib.nixosSystem {
+     inherit system;
+     specialArgs = { inherit inputs pkgs-unstable theme catppuccin; };
+     modules = [
+       ./hosts/<name>/configuration.nix
+       home-manager.nixosModules.home-manager
+       catppuccin.nixosModules.catppuccin
+     ];
+   };
    ```
 
-2. **Test a development environment:**
-   ```bash
-   # Create test project
-   mkdir ~/test-ml && cd ~/test-ml
-   
-   # Initialize Python ML environment
-   dev-init python-ml
-   
-   # Verify packages are available
-   python -c "import numpy, pandas; print('✅ ML environment working!')"
-   ```
+3. **Build:** `sudo nixos-rebuild switch --flake ~/nixos-config#<name>`
 
-3. **Test environment switching:**
-   ```bash
-   # Leave project directory
-   cd ~/
-   # Try importing - should fail (environment unloaded)
-   python -c "import numpy" || echo "✅ Environment properly isolated"
-   
-   # Re-enter project
-   cd ~/test-ml
-   # Should work again
-   python -c "import numpy; print('✅ Environment auto-loaded!')"
-   ```
-
-4. **Test VSCode integration:**
-   ```bash
-   # Open project in VSCode
-   cd ~/test-ml && code .
-   # VSCode should automatically detect the Python environment
-   ```
-
-### Step 6: Automatic Maintenance (Optional Setup)
-
-Your system is now configured with automatic maintenance features:
-
-- **🗑️ Garbage Collection**: Runs weekly (Sundays at 03:15) and aggressively keeps only the last 3 generations
-- **🔄 System Updates**: Daily updates (04:30 ±30min) pull the latest configuration from your GitHub repository
-- **🛠️ Store Optimization**: Automatically deduplicates files to save disk space
-
-**Important Notes:**
-- Updates will only apply if your PC is on at the scheduled times, otherwise they'll run at next boot
-- No automatic reboots - you'll need to manually restart for kernel updates
-- Manual cleanup: `sudo nix-collect-garbage -d` (system) and `nix-collect-garbage -d` (home-manager)
+The `thiccpad` host is the minimal, known-good reference to copy from.
 
 ---
 
@@ -890,55 +438,34 @@ Your system is now configured with automatic maintenance features:
 
 ### Common Issues
 
--   **"flakes are not enabled" error:** If you get this error, you need to enable flakes in your `configuration.nix`. Add the following to your system configuration:
-    ```nix
-    nix.settings.experimental-features = [ "nix-command" "flakes" ];
-    ```
--   **`nixos-rebuild` fails:** The build can fail for many reasons. Carefully read the error output, as it often points to the exact problem.
+- **"flakes are not enabled" error:** Add to your system configuration:
+  ```nix
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  ```
+- **`nixos-rebuild` fails:** Carefully read the error output — it usually points to the exact problem (a missing option, a typo, or an evaluation error in a host file).
+- **`insufficient permission for .git/objects`:** Running `sudo nixos-rebuild --flake .` makes git touch the tree as root. Fix ownership with:
+  ```bash
+  sudo chown -R "$(id -un):$(id -gn)" ~/nixos-config/.git
+  ```
 
-### Environment Variable Issues
+### Environment & Development
 
--   **Environment variables not available:** Make sure you've created `~/.env` with your actual API keys and either restarted your shell or run `source ~/.env`.
--   **Script not found:** If `create-env` command isn't found, rebuild your system first to install the script.
--   **Permission denied on .env:** Run `chmod 600 ~/.env` to fix file permissions.
-
-### Development Environment Issues
-
--   **`dev-init` command not found:** Rebuild your system to install the script: `sudo nixos-rebuild switch`
--   **Environment not loading automatically:** 
-    - Check if direnv is running: `direnv status`
-    - Allow direnv in the project: `direnv allow`
-    - Restart your shell or run `source ~/.bashrc` / `source ~/.zshrc`
--   **Packages not available in development environment:**
-    - Ensure you're in the project directory
-    - Check if `.envrc` exists: `ls -la .envrc`
-    - Reload environment: `direnv reload`
-    - Manually enter environment: `nix develop`
--   **VSCode not detecting Python environment:**
-    - Install direnv extension for VSCode
-    - Restart VSCode after entering project directory
-    - Check Python interpreter path in VSCode settings
--   **Template not found:** Check available templates with `dev-init` (no arguments)
--   **Import errors in development environment:**
-    - Verify environment is active: check your shell prompt
-    - List available packages: `pip list` or `python -c "import sys; print(sys.path)"`
-    - Try manual environment entry: `nix develop`
+- **Environment variables not available:** Ensure `~/.env` exists with your keys and re-`source` it (or restart the shell).
+- **`dev-init` / `create-env` not found:** Rebuild the system to install the scripts (and ensure `host.development = true` for the dev toolchain).
+- **direnv not loading automatically:** `direnv allow` in the project, then restart the shell. Verify `.envrc` exists.
 
 ### Files You Can Safely Modify
-
-- `~/.env` - Your personal environment variables (create as needed)
-- `mounts.nix` - Network storage mounts (remove or customize for your setup)
-- `system-packages.nix` - System-wide packages
-- `wallpapers/` - Add your own wallpapers here
-- `theme/theme.nix` - Customise colours and styling
-- Any configuration in `home/` - Tweak application settings
-- `dev-templates/` - Add your own development environment templates
-- Project-specific `flake.nix` files - Customize development environments per project
+- `~/.env` — your personal environment variables
+- `hosts/<host>/host.nix` / `user.nix` — per-machine capabilities and identity
+- `hosts/larry-desktop/mounts.nix` — network storage
+- `wallpapers/` — add your own
+- `theme/theme.nix` — fallback colours
+- Anything in `home/` — application settings
+- `dev-templates/` — your own development environment templates
 
 ### Files You Should Be Careful With
-
-- `hardware-configuration.nix` - Generated by NixOS, specific to your hardware
-- `flake.lock` - Manages dependency versions, let Nix handle this
+- `hosts/<host>/hardware-configuration.nix` — generated, specific to your hardware
+- `flake.lock` — pins dependency versions; let Nix manage it
 
 ---
 
@@ -950,46 +477,37 @@ Your system is now configured with automatic maintenance features:
 
 ## 🎯 Key Features & Topics
 
-This NixOS configuration showcases:
-
 ### Core Technologies
-- **Declarative System Management** - NixOS with flakes for reproducible builds
-- **Modern Window Manager** - Hyprland Wayland compositor with advanced features
-- **Home Manager Integration** - Comprehensive dotfiles and user configuration management
-- **Mixed Package Sources** - Stable and unstable channel support for latest software
+- **Declarative, multi-host system management** — one flake, many machines, zero hardcoded hostnames
+- **Capability-based architecture** — `host.*` / `user.*` option schemas drive shared modules
+- **Modern Wayland compositor** — Hyprland with a fully themed shell
+- **Home Manager integration** — comprehensive, modular dotfiles
+- **Mixed package sources** — stable 26.05 + unstable overlay
 
 ### Desktop Environment Features
-- **Wayland-Native Tools** - Modern alternatives: Waybar, Mako notifications, Wofi launcher
-- **Consistent Theming** - Centralised colour scheme across all applications
-- **Keyboard-Driven Workflow** - Optimised for productivity and minimal mouse usage
-- **Gaming Ready** - Steam, ProtonUp-Qt, and performance optimisations included
+- **Wayland-native tools** — Waybar, Mako notifications, Wofi launcher, awww animated wallpaper
+- **Consistent theming** — official Catppuccin Mocha across the whole desktop, including SDDM
+- **Keyboard-driven workflow** — laptop Fn/media keys, switchable keyboard layouts with a Waybar indicator
+- **Per-host profiles** — gaming and development toolchains toggle on per machine
 
-### Developer-Friendly (Phase 2 Architecture)
-- **Project-Specific Development Environments** - Isolated, reproducible environments using Nix flakes
-- **Automatic Environment Switching** - Direnv integration for seamless project transitions
-- **80% Faster System Rebuilds** - Development packages moved to project-level flakes
-- **Zero Dependency Conflicts** - Each project has its own package versions
-- **VSCode Integration** - Automatic environment detection with direnv extension
-- **Template System** - Pre-configured environments for Python ML/web, Node.js, and custom setups
-- **Comprehensive Documentation** - Inline comments explaining NixOS patterns and quirks
-- **Modular Architecture** - Easy to understand, modify, and extend configuration
-- **Secret Management** - Secure handling of API keys and sensitive configuration
-- **Build Optimization** - Binary cache configuration for faster rebuilds
-- **Automatic Maintenance** - Weekly garbage collection and daily system updates keep the system clean and current
-
-Perfect for developers, Linux enthusiasts, and anyone interested in modern declarative system configuration with Wayland desktop environments.
+### Developer-Friendly
+- **Project-specific dev environments** — isolated, reproducible flakes loaded via direnv
+- **Template system** — Python ML/web and Node.js, plus easy custom templates
+- **Comprehensive inline documentation** — explaining NixOS patterns and quirks
+- **Secret management** — simple, git-safe handling of API keys
 
 ### GitHub Topics
-`nixos` `hyprland` `wayland` `flakes` `home-manager` `catppuccin` `catppuccin-mocha` `linux-desktop` `dotfiles` `declarative-configuration` `wayland-compositor` `nix-flakes` `desktop-environment` `linux-customisation` `system-configuration` `waybar` `kitty-terminal` `developer-tools` `direnv` `development-environment` `reproducible-builds` `project-templates` `python-development` `nodejs-development`
+`nixos` `hyprland` `wayland` `flakes` `home-manager` `catppuccin` `catppuccin-mocha` `multi-host` `linux-desktop` `dotfiles` `declarative-configuration` `wayland-compositor` `nix-flakes` `desktop-environment` `coreboot` `thinkpad-x230` `waybar` `kitty-terminal` `developer-tools` `direnv` `development-environment` `reproducible-builds` `project-templates`
 
 ---
 
 ## 🙏 Acknowledgements
 
 This configuration wouldn't exist without the incredible work and documentation from the community. Huge thanks to:
+- This setup began as a fork of [lawrab/nixos-config](https://github.com/lawrab/nixos-config) before being reworked into a multi-host flake
 - The [NixOS Wiki](https://nixos.wiki/) and its contributors
 - The [Hyprland Wiki](https://wiki.hyprland.org/)
-- The passionate NixOS, Hyprland, and Linux communities on Reddit, Discord, and beyond.
+- The passionate NixOS, Hyprland, and Linux communities on Reddit, Discord, and beyond
 
 ---
 
