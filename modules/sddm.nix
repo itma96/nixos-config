@@ -87,7 +87,7 @@ in
     (catppuccin-sddm.override {
       flavor = "mocha";
       fontSize = "9";
-      background = "${config.home.homeDirectory}/nixos-config/wallpapers/tree-fantasy-landscape.jpg";
+      background = "${config.user.homeDirectory}/nixos-config/wallpapers/nixos-wallpaper.jpg";
       loginBackground = true;
     })
     libsForQt5.qt5.qtquickcontrols2

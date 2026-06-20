@@ -81,7 +81,7 @@
     description = config.user.fullName;
     group = config.user.group;
     home = config.user.homeDirectory;
-    extraGroups = [ "networkmanager" "wheel" "video" ];
+    extraGroups = [ "networkmanager" "wheel" "video" "incus-admin" ];
     shell = pkgs.zsh;
   };
 
@@ -99,6 +99,7 @@
     ];
   };
   networking.enableIPv6 = false;
+  networking.nftables.enable = true;    # Required for Incus
   networking.firewall.enable = true;    # Per-host ports added in host files
 
   services.resolved.enable = true;
@@ -171,6 +172,10 @@
     defaultNetwork.settings.dns_enabled = true;
   };
 
+  virtualisation.incus = {
+    enable = true;
+  };
+
   # ---------------------------------------------------------------------------
   # System Packages
   # ---------------------------------------------------------------------------
@@ -236,8 +241,7 @@
         ../home/waybar.nix
         ../home/wofi.nix
         ../home/wlogout.nix
-        ../swww/swww.nix
-        ../hyprlock/hyprlock.nix
+        ../home/hyprlock.nix
         ../home/service.nix
         ../home/gtk.nix
 
@@ -248,7 +252,7 @@
         ../home/neovim.nix
         ../home/1password.nix
 
-        # Shell, Git, and developer tooling.
+        # Shell, Git, and user scripts.
         ../home/shell.nix
         ../home/git.nix
         ../home/cli-tools.nix
@@ -258,7 +262,9 @@
       catppuccin = {
         enable = true;
         flavor = "mocha";
+        delta.enable = false;
       };
+      programs.delta.enable = true;  # Git diff viewer with catppuccin theme
       home.stateVersion = config.host.stateVersion;
     };
   };

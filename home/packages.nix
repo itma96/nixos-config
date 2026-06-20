@@ -15,9 +15,9 @@
 
     # File Manager (Stable)
     (with pkgs; [
-      xfce.thunar                 # GUI file manager with drag-and-drop
-      xfce.thunar-volman          # Automatic device management
-      xfce.thunar-archive-plugin  # Archive file support
+      thunar                 # GUI file manager with drag-and-drop
+      thunar-volman          # Automatic device management
+      thunar-archive-plugin  # Archive file support
     ]) ++
     
     # CLI Tools (Stable) - themed with Catppuccin
@@ -26,7 +26,40 @@
       bat                # Modern 'cat' with syntax highlighting
       fzf                # Fuzzy finder
       zoxide             # Smart 'cd' command
+      ripgrep            # Fast grep replacement (rg)
+      fd                 # Fast find replacement
+      jq                 # JSON processor
+      yq                 # YAML processor
+      htop               # Interactive process viewer
+      tree               # Directory tree visualization
+      ncdu               # Disk usage analyzer (interactive)
+      tldr               # Simplified man pages
+      hyperfine          # CLI benchmarking tool
       gh                 # GitHub CLI
+    ]) ++
+
+    # File Management (Stable)
+    (with pkgs; [
+      unzip              # ZIP archive extraction
+      p7zip              # 7-Zip archive support
+      rsync              # Efficient file sync
+    ]) ++
+
+    # Networking & Debugging (Stable)
+    (with pkgs; [
+      curl               # HTTP client
+      httpie             # Modern HTTP client with better UX
+      dnsutils           # DNS tools (dig, nslookup)
+      nmap               # Network scanner
+      tcpdump            # Packet capture
+      mtr                # Network diagnostics (traceroute + ping)
+    ]) ++
+
+    # Wayland Utilities (Stable)
+    (with pkgs; [
+      wev                # Wayland event viewer (debug keybindings)
+      wlr-randr          # Display configuration for wlroots
+      awww               # Animated wallpaper daemon (controlled via CLI)
     ]) ++
     
     # Fonts and Themes (Stable)
@@ -37,14 +70,27 @@
       qt6Packages.qtstyleplugin-kvantum # Qt6 theme engine
     ]) ++
     
-    # Essential Development Tools (Unstable - Latest Features)
-    (with pkgs-unstable; [
-      claude-code        # AI coding assistant
+    # Development Tools (Unstable) - only when host.development is enabled
+    (with pkgs-unstable; lib.optionals osConfig.host.development [
+      # AI coding assistants
+      claude-code        # Anthropic Claude CLI
+      codex              # OpenAI Codex CLI
+
+      # Languages & runtimes
       python3            # Python interpreter
       uv                 # Python tool runner (pipx alternative)
       nodejs             # JavaScript runtime
+      go                 # Go compiler
+      rustup             # Rust toolchain manager (rustc, cargo)
+      jdk                # Java Development Kit
+
+      # C/C++ toolchain
+      gcc                # GNU C/C++ compiler
+      gnumake            # Build automation
+      cmake              # Cross-platform build system
+      pkg-config         # Library discovery helper
     ]) ++
-    
+
     # Media and Screenshot Tools (Unstable)
     (with pkgs-unstable; [
       grim               # Wayland screenshot tool

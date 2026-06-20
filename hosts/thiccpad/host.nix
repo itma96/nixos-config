@@ -9,6 +9,7 @@
     consoleKeyMap = "uk";       # TTY
     locale = "en_US.UTF-8";    
     gpu = "intel";              # Intel HD 4000 (Ivy Bridge) -> i965 VAAPI
+    development = true;
     stateVersion = "26.05";     # set at install -- do not change casually    
   };
 }

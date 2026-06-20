@@ -26,8 +26,8 @@
       nvim-lspconfig
     ];
 
-    # extraLuaConfig vs extraConfig: Lua goes here, Vimscript in extraConfig
-    extraLuaConfig = ''
+    # Lua goes here
+    initLua = ''
       -- Set leader key to space
       vim.g.mapleader = ' '
       vim.g.maplocalleader = ' '

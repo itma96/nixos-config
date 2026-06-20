@@ -83,7 +83,8 @@
     # Profiles
     # ---------------------------------------------------------------------------
     gaming = lib.mkEnableOption "gaming-related packages (Steam, Proton, gamescope, ...)";
-
+    development = lib.mkEnableOption "development tools (IDEs, language servers, ...)";
+    
     # ---------------------------------------------------------------------------
     # State
     # ---------------------------------------------------------------------------

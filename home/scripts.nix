@@ -40,7 +40,7 @@ let
     notify-send "Screenshot Taken" "Saved as <i>$(basename "$FILENAME")</i> and copied to clipboard." -i "$FILENAME"
   '';
 
-  # Active keyboard-layout indicator for Waybar (flag + short code).
+  # Active keyboard-layout indicator for Waybar.
   # Reads the layout directly from hyprctl, sidestepping waybar's broken
   # {short} XKB-registry lookup. All keyboards switch together, so the first
   # "active keymap" line is representative.
@@ -191,6 +191,8 @@ EOF
     # Prompt for each variable
     declare -A variables=(
       ["ANTHROPIC_API_KEY"]="Anthropic API key for Claude"
+      ["OPENAI_API_KEY"]="OpenAI API key for GPT models"
+      ["WEATHER_LOCATION"]="Default location for weather widget (e.g., London,UK)"
     )
     
     for var in "''${!variables[@]}"; do
@@ -262,7 +264,7 @@ EOF
     set -euo pipefail
 
     WALLPAPER_DIR="${config.home.homeDirectory}/nixos-config/wallpapers"
-    
+
     # Check if wallpaper directory exists
     if [ ! -d "$WALLPAPER_DIR" ]; then
       echo "Error: Wallpaper directory $WALLPAPER_DIR not found"
@@ -273,7 +275,7 @@ EOF
     WALLPAPERS=()
     while IFS= read -r -d $'\0' file; do
       WALLPAPERS+=("$file")
-    done < <(find "$WALLPAPER_DIR" -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) -print0)
+    done < <(${pkgs.findutils}/bin/find "$WALLPAPER_DIR" -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) -print0)
 
     # Check if any wallpapers found
     if [ ''${#WALLPAPERS[@]} -eq 0 ]; then
@@ -287,13 +289,8 @@ EOF
 
     echo "Setting wallpaper to: $(basename "$SELECTED_WALLPAPER")"
 
-    # Set wallpaper using swww
-    if command -v swww >/dev/null 2>&1; then
-      swww img "$SELECTED_WALLPAPER" --transition-type grow --transition-pos center --transition-duration 2
-    else
-      echo "Error: swww not found"
-      exit 1
-    fi
+    # Set wallpaper using awww
+    ${pkgs.awww}/bin/awww img "$SELECTED_WALLPAPER" --transition-type grow --transition-pos center --transition-duration 2
   '';
 
 

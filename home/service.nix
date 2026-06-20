@@ -1,9 +1,9 @@
 # home/services.nix
-{ pkgs, theme, ... }:
+{ config, pkgs, theme, ... }:
 
 {
   # -- User-level System Services --
-  
+
   # MPRIS proxy forwards D-Bus media control signals to Waybar
   services.mpris-proxy.enable = true;
 
@@ -34,7 +34,7 @@
       };
       Service = {
         Type = "oneshot";
-        ExecStart = "${pkgs.bash}/bin/bash -c 'wallpaper-rotate'";
+        ExecStart = "${config.home.profileDirectory}/bin/wallpaper-rotate";
       };
     };
 
