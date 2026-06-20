@@ -3,7 +3,7 @@
 {
   # Set session variables for user applications
   home.sessionVariables = {
-    # Wayland compatibility (moved from system environment.nix for user context)
+    # Wayland compatibility
     MOZ_ENABLE_WAYLAND = "1";       # Firefox uses Wayland
     NIXOS_OZONE_WL = "1";           # Chromium/Electron use Wayland
 

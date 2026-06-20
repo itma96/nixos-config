@@ -4,7 +4,10 @@
 { pkgs, config, ... }:
 
 let
-  # writeShellScriptBin creates a derivation with an executable in bin/
+
+  # Screenshot utility: captures full screen or selected area, saves to ~/Pictures/Screenshots
+  # with ISO timestamp, copies to clipboard, and sends desktop notification.
+  # Usage: screenshot {select|full}
   screenshotScript = pkgs.writeShellScriptBin "screenshot" ''
     #!/usr/bin/env bash
     set -euo pipefail
@@ -188,7 +191,6 @@ EOF
     # Prompt for each variable
     declare -A variables=(
       ["ANTHROPIC_API_KEY"]="Anthropic API key for Claude"
-      ["WEATHER_LOCATION"]="Weather location (e.g., London,UK or New York,NY)"
     )
     
     for var in "''${!variables[@]}"; do

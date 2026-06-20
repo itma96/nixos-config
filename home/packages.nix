@@ -15,8 +15,8 @@
 
     # File Manager (Stable)
     (with pkgs; [
-      xfce.thunar              # GUI file manager with drag-and-drop
-      xfce.thunar-volman       # Automatic device management
+      xfce.thunar                 # GUI file manager with drag-and-drop
+      xfce.thunar-volman          # Automatic device management
       xfce.thunar-archive-plugin  # Archive file support
     ]) ++
     
@@ -37,7 +37,6 @@
       qt6Packages.qtstyleplugin-kvantum # Qt6 theme engine
     ]) ++
     
-    
     # Essential Development Tools (Unstable - Latest Features)
     (with pkgs-unstable; [
       claude-code        # AI coding assistant
@@ -53,7 +52,6 @@
       wl-clipboard       # Wayland clipboard
       cliphist           # Clipboard history manager
       loupe              # Image viewer
-      cider              # Apple Music client
     ]) ++
     
     # Gaming (Unstable) - only when host.gaming is enabled
@@ -65,12 +63,11 @@
       vulkan-tools       # Graphics debugging tools
       prismlauncher      # Minecraft launcher (maintained alternative)
       wowup-cf           # World of Warcraft addon manager (CurseForge)
-      r2modman           # Thunderstore mod manager (Risk of Rain 2, Lethal Company, etc.)
     ]) ++
     
     # Productivity Applications (Unstable)
     (with pkgs-unstable; [
-      obsidian           # Note-taking and knowledge management
+      obsidian
     ]) ++
     
     # Communication (Unstable)
@@ -78,14 +75,11 @@
       discord            # Voice and text chat
     ]) ++
     
-    # Audio Production Tools (Mixed)
+    # Audio Tools (Mixed)
     (with pkgs; [
-      audacity           # Free audio editor
-      sox                # Sound processing library
       alsa-utils         # ALSA utilities (PipeWire compatible)
     ]) ++
     (with pkgs-unstable; [
-      reaper             # Professional DAW
       ffmpeg-full        # Comprehensive media conversion
       vlc                # Media player with codec support
     ]);

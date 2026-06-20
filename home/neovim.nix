@@ -16,7 +16,6 @@
       # Status line
       lualine-nvim
 
-
       # Autocompletion
       nvim-cmp
       cmp-nvim-lsp

@@ -5,7 +5,7 @@
   host = {
     hostname = "thiccpad";
     timezone = "Europe/Bucharest";  
-    keyboardLayout = "gb,us";   # comma list: gb default, us second (cycle in waybar)
+    keyboardLayout = "gb,us";
     consoleKeyMap = "uk";       # TTY
     locale = "en_US.UTF-8";    
     gpu = "intel";              # Intel HD 4000 (Ivy Bridge) -> i965 VAAPI

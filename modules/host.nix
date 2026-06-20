@@ -52,9 +52,7 @@
         and the Hyprland session (input.kb_layout).
 
         May be a comma-separated list to enable multiple switchable layouts
-        (e.g. "gb,us"); the first entry is the default. In Hyprland, cycle
-        between them with `hyprctl switchxkblayout` (wired to the waybar layout
-        button). keyboardVariant is positional and comma-separated to match.
+        (e.g. "gb,us"); the first entry is the default.
       '';
     };
 
