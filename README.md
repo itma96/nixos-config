@@ -47,7 +47,7 @@ This NixOS configuration brings together carefully chosen tools to create a seam
 
 | Category          | Component                                                                                              |
 | ----------------- | ------------------------------------------------------------------------------------------------------ |
-| **Core System**   | **OS:** [NixOS](https://nixos.org/) 26.05 │ **WM:** [Hyprland](./home/hyprland.nix) │ **Audio:** [PipeWire](https://pipewire.org/) |
+| **Core System**   | **OS:** [NixOS](https://nixos.org/) 26.05 │ **WM:** [Hyprland](./home/hyprland.nix)
 | **Login**         | **Display Manager:** [SDDM](./modules/sddm.nix) (Wayland/kwin greeter, Catppuccin Mocha) |
 | **Visuals**       | **Bar:** [Waybar](./home/waybar.nix) │ **Lock Screen:** [Hyprlock](./home/hyprlock.nix) │ **Wallpaper:** [awww](./home/service.nix) (animated) |
 | **Terminal & Shell** | **Terminal:** [Kitty](./home/kitty.nix) │ **Shell:** [Zsh](./home/shell.nix) + [Oh My Zsh](https://ohmyz.sh/) │ **Prompt:** [Starship](https://starship.rs/) |
@@ -65,7 +65,7 @@ This flake is structured as a **multi-host** configuration: shared logic lives i
 
 ```
 .
-├── flake.nix                    # ❄️ Entrypoint: inputs + nixosConfigurations (thiccpad)
+├── flake.nix                    # ❄️ Entrypoint: inputs + nixosConfigurations
 │
 ├── modules/                     # 🧩 Shared, host-agnostic system modules
 │   ├── common.nix               # ⚙️ The base everything imports: Nix, networking, audio,
