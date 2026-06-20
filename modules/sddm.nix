@@ -87,7 +87,8 @@ in
     (catppuccin-sddm.override {
       flavor = "mocha";
       fontSize = "9";
-      background = "${config.user.homeDirectory}/nixos-config/wallpapers/nixos-wallpaper.jpg";
+      # Nix path (not string) copies wallpaper into Nix store, readable by SDDM/root
+      background = ../wallpapers/nixos-wallpaper.jpg;
       loginBackground = true;
     })
     libsForQt5.qt5.qtquickcontrols2
