@@ -425,18 +425,6 @@ The `thiccpad` host is the minimal, known-good reference to copy from.
 - **`dev-init` / `create-env` not found:** Rebuild the system to install the scripts (and ensure `host.development = true` for the dev toolchain).
 - **direnv not loading automatically:** `direnv allow` in the project, then restart the shell. Verify `.envrc` exists.
 
-### Files You Can Safely Modify
-- `~/.env` — your personal environment variables
-- `hosts/<host>/host.nix` / `user.nix` — per-machine capabilities and identity
-- `wallpapers/` — add your own
-- `theme/theme.nix` — fallback colours
-- Anything in `home/` — application settings
-- `dev-templates/` — your own development environment templates
-
-### Files You Should Be Careful With
-- `hosts/<host>/hardware-configuration.nix` — generated, specific to your hardware
-- `flake.lock` — pins dependency versions; let Nix manage it
-
 ### System Management
 ```bash
 # Apply configuration changes (primary method)
@@ -475,6 +463,18 @@ sudo systemctl start nix-gc.service
 sudo systemctl start nixos-upgrade.service
 ```
 
+### Files You Can Safely Modify
+- `~/.env` — your personal environment variables
+- `hosts/<host>/host.nix` / `user.nix` — per-machine capabilities and identity
+- `wallpapers/` — add your own
+- `theme/theme.nix` — fallback colours
+- Anything in `home/` — application settings
+- `dev-templates/` — your own development environment templates
+
+### Files You Should Be Careful With
+- `hosts/<host>/hardware-configuration.nix` — generated, specific to your hardware
+- `flake.lock` — pins dependency versions; let Nix manage it
+---
 
 ## 📸 A Glimpse of the Desktop
 
