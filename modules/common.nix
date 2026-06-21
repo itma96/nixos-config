@@ -128,6 +128,15 @@
   programs.dconf.enable = true;
 
   # ---------------------------------------------------------------------------
+  # Bluetooth
+  # ---------------------------------------------------------------------------
+  hardware.bluetooth = {
+    enable = true;
+    powerOnBoot = true;
+  };
+  services.blueman.enable = true;  # GUI for managing Bluetooth devices
+
+  # ---------------------------------------------------------------------------
   # Audio, Power & Storage
   # ---------------------------------------------------------------------------
   services.upower.enable = true;
