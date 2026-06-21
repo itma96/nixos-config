@@ -18,6 +18,7 @@
       thunar                 # GUI file manager with drag-and-drop
       thunar-volman          # Automatic device management
       thunar-archive-plugin  # Archive file support
+      gnome-text-editor      # Simple GUI text editor
     ]) ++
     
     # CLI Tools (Stable) - themed with Catppuccin
