@@ -437,37 +437,48 @@ The `thiccpad` host is the minimal, known-good reference to copy from.
 - `hosts/<host>/hardware-configuration.nix` — generated, specific to your hardware
 - `flake.lock` — pins dependency versions; let Nix manage it
 
----
+### System Management
+```bash
+# Apply configuration changes (primary method)
+sudo nixos-rebuild switch
+
+# Apply with explicit flake path
+sudo nixos-rebuild switch --flake ~/nixos-config#thiccpad
+
+# Test changes without applying
+sudo nixos-rebuild dry-build
+
+# Build without switching
+sudo nixos-rebuild build
+```
+
+### Development Workflow
+```bash
+# Update flake dependencies
+nix flake update
+
+# Check flake configuration
+nix flake check
+
+# Show flake structure
+nix flake show
+```
+
+### Maintenance
+```bash
+# Manual cleanup
+sudo nix-collect-garbage -d        # System-wide
+nix-collect-garbage -d             # User environment
+
+# Force scheduled services
+sudo systemctl start nix-gc.service
+sudo systemctl start nixos-upgrade.service
+```
+
 
 ## 📸 A Glimpse of the Desktop
 
 ![A clean desktop layout showing a terminal, a status bar, and a code editor, all consistently themed.](./screenshots/hyprland-layout.png)
-
----
-
-## 🎯 Key Features & Topics
-
-### Core Technologies
-- **Declarative, multi-host system management** — one flake, many machines, zero hardcoded hostnames
-- **Capability-based architecture** — `host.*` / `user.*` option schemas drive shared modules
-- **Modern Wayland compositor** — Hyprland with a fully themed shell
-- **Home Manager integration** — comprehensive, modular dotfiles
-- **Mixed package sources** — stable 26.05 + unstable overlay
-
-### Desktop Environment Features
-- **Wayland-native tools** — Waybar, Mako notifications, Wofi launcher, awww animated wallpaper
-- **Consistent theming** — official Catppuccin Mocha across the whole desktop, including SDDM
-- **Keyboard-driven workflow** — laptop Fn/media keys, switchable keyboard layouts with a Waybar indicator
-- **Per-host profiles** — gaming and development toolchains toggle on per machine
-
-### Developer-Friendly
-- **Project-specific dev environments** — isolated, reproducible flakes loaded via direnv
-- **Template system** — Python ML/web and Node.js, plus easy custom templates
-- **Comprehensive inline documentation** — explaining NixOS patterns and quirks
-- **Secret management** — simple, git-safe handling of API keys
-
-### GitHub Topics
-`nixos` `hyprland` `wayland` `flakes` `home-manager` `catppuccin` `catppuccin-mocha` `multi-host` `linux-desktop` `dotfiles` `declarative-configuration` `wayland-compositor` `nix-flakes` `desktop-environment` `coreboot` `waybar` `kitty-terminal` `developer-tools` `direnv` `development-environment` `reproducible-builds` `project-templates`
 
 ---
 
