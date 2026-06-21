@@ -59,6 +59,7 @@
     (with pkgs; [
       wev                # Wayland event viewer (debug keybindings)
       wlr-randr          # Display configuration for wlroots
+      wdisplays          # GUI for display configuration
       awww               # Animated wallpaper daemon (controlled via CLI)
     ]) ++
     
