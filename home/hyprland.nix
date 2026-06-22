@@ -68,6 +68,7 @@ in
         "wl-paste --type image --watch cliphist store"  # Store image clipboard items
         "gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark'"  # Set GTK dark theme
         "gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'"  # Set color scheme preference
+        "[workspace special:notes silent; float; size 400 400] kitty --title kitty-notes --class kitty-notes --config ~/.config/kitty/yellow-notes.conf -e nano ~/notes.txt"  # Notes scratchpad - kitty with nano in yellow theme
       ];
 
       bind = [
@@ -116,6 +117,9 @@ in
 
         # -- Clipboard Manager --
         "SUPER, V, exec, cliphist list | wofi --dmenu | cliphist decode | wl-copy"
+
+        # -- Notes Scratchpad --
+        "SUPER, N, togglespecialworkspace, notes"
 
         # -- Workspace Navigation --
         "SUPER, 1, workspace, 1"
@@ -190,7 +194,7 @@ in
 
       # Window rules - automatically assign applications to specific workspaces.
       windowrule = [
-        "workspace 1, match:class ^(brave-browser)$"
+        "match:class ^(kitty-notes)$, move (monitor_w-window_w) 0"
       ];
     };
   };
