@@ -454,6 +454,15 @@ nix flake show
 
 ### Maintenance
 ```bash
+# List all system generations (builds)
+sudo nix-env --list-generations --profile /nix/var/nix/profiles/system
+
+# Delete specific generations (e.g., 1, 2, 3)
+sudo nix-env --delete-generations 1 2 3 --profile /nix/var/nix/profiles/system
+
+# Delete all but current and previous generation
+sudo nix-env --delete-generations +2 --profile /nix/var/nix/profiles/system
+
 # Manual cleanup
 sudo nix-collect-garbage -d        # System-wide
 nix-collect-garbage -d             # User environment
