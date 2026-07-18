@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main, thiccpad-migration]
+  pull_request:
+
+jobs:
+  flake-check:
+    name: Evaluate flake
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Check flake
+        # Evaluates every output, including the full thiccpad NixOS system
+        # (module errors, missing options, type errors). No builds happen.
+        run: nix flake check --no-build
+
+      - name: Dry-run system build
+        # Instantiates the whole system closure without downloading or
+        # building it. A full `nix build` of the toplevel would need more
+        # disk than a stock runner has (unfree desktop apps aren't on
+        # cache.nixos.org); the dry run still proves every derivation
+        # evaluates.
+        run: |
+          nix build --dry-run \
+            .#nixosConfigurations.thiccpad.config.system.build.toplevel
