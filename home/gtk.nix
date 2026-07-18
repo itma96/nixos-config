@@ -1,5 +1,5 @@
 # home/gtk.nix
-{ lib, pkgs, ... }:
+{ pkgs, ... }:
 
 {
   # GTK Theme Configuration

@@ -1,5 +1,5 @@
 # home/cli-tools.nix - CLI tools with default theming
-{ ... }:
+_:
 
 {
   # CLI tools use their default themes - eza, bat, btop, fzf all have excellent defaults

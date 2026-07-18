@@ -1,5 +1,5 @@
 # configuration.nix - Lenovo ThinkPad X230
-{ config, pkgs, ... }:
+_:
 
 {
   imports = [

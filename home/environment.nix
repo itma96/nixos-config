@@ -1,5 +1,5 @@
 # environment.nix - User environment variables and shell configuration
-{ ... }:
+_:
 {
   # Set session variables for user applications
   home.sessionVariables = {

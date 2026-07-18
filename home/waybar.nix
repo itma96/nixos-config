@@ -1,5 +1,5 @@
 # home/waybar.nix
-{pkgs, pkgs-unstable, theme, ...}:
+{ pkgs-unstable, ... }:
 {
   programs.waybar = {
     enable = true;

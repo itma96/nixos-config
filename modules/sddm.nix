@@ -1,5 +1,5 @@
 # sddm.nix - SDDM Display Manager Configuration with Catppuccin Theme
-{ config, pkgs, lib, ... }:
+{ config, pkgs, ... }:
 
 let
   # Custom Hyprland session that uses home-manager's start-hyprland wrapper
