@@ -53,14 +53,9 @@ in
         kb_variant = osConfig.host.keyboardVariant;
       };
 
-      # Environment variables to ensure applications detect dark mode
-      env = [
-        "GTK_THEME,Adwaita:dark"
-        "QT_STYLE_OVERRIDE,Adwaita-dark"
-        "COLOR_SCHEME,prefer-dark"
-        "GTK_APPLICATION_PREFER_DARK_THEME,1"
-      ];
-
+      # Dark mode is configured declaratively in home/gtk.nix (dconf
+      # color-scheme + gtk3 prefer-dark); no env-var overrides here, they
+      # would shadow the Catppuccin Qt/kvantum theming.
       exec-once = [
         "waybar"
         "nm-applet --indicator"  # NetworkManager tray applet (wifi picker)
@@ -68,8 +63,6 @@ in
         "wallpaper-rotate"  # Set random wallpaper at startup
         "wl-paste --type text --watch cliphist store"  # Start clipboard history daemon
         "wl-paste --type image --watch cliphist store"  # Store image clipboard items
-        "gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark'"  # Set GTK dark theme
-        "gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'"  # Set color scheme preference
         "[workspace special:notes silent; float; size 400 400] kitty --title kitty-notes --class kitty-notes --config ~/.config/kitty/yellow-notes.conf -e nano ~/notes.txt"  # Notes scratchpad - kitty with nano in yellow theme
       ];
 
