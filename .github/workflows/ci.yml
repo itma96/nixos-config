@@ -24,12 +24,18 @@ jobs:
         # lint checks (statix, deadnix) -- the system itself is not built.
         run: nix flake check
 
-      - name: Dry-run system build
-        # Instantiates the whole system closure without downloading or
-        # building it. A full `nix build` of the toplevel would need more
-        # disk than a stock runner has (unfree desktop apps aren't on
-        # cache.nixos.org); the dry run still proves every derivation
-        # evaluates.
+      - name: Dry-run system builds (all hosts)
+        # Iterates over hosts/* so new machines are covered automatically;
+        # a hosts/ directory that isn't registered in flake.nix fails here.
+        # Dry run only: it instantiates each system closure without
+        # downloading or building it -- a full `nix build` of a toplevel
+        # would need more disk than a stock runner has (and unfree desktop
+        # apps aren't on cache.nixos.org) -- but still proves every
+        # derivation evaluates.
         run: |
-          nix build --dry-run \
-            .#nixosConfigurations.thiccpad.config.system.build.toplevel
+          for dir in hosts/*/; do
+            host=$(basename "$dir")
+            echo "::group::dry-run $host"
+            nix build --dry-run ".#nixosConfigurations.$host.config.system.build.toplevel"
+            echo "::endgroup::"
+          done
