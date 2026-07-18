@@ -1,7 +1,7 @@
 # home/scripts.nix
-# config.home.homeDirectory resolves to the current user's home (derived from
-# the host's user.nix), so paths work on any host.
-{ pkgs, config, ... }:
+# Repo assets (wallpapers/, dev-templates/) are referenced as Nix store paths,
+# so the scripts work regardless of where the repo is cloned.
+{ pkgs, ... }:
 
 let
 
@@ -258,12 +258,15 @@ EOF
     fi
   '';
 
-  # Random wallpaper rotation script
+  # Random wallpaper rotation script.
+  # The wallpapers ship with the built system (Nix store path), so the script
+  # works no matter where the repo is cloned; adding a wallpaper means adding
+  # the file to wallpapers/ and rebuilding.
   wallpaperRotateScript = pkgs.writeShellScriptBin "wallpaper-rotate" ''
     #!/usr/bin/env bash
     set -euo pipefail
 
-    WALLPAPER_DIR="${config.home.homeDirectory}/nixos-config/wallpapers"
+    WALLPAPER_DIR="${../wallpapers}"
 
     # Check if wallpaper directory exists
     if [ ! -d "$WALLPAPER_DIR" ]; then
@@ -294,12 +297,14 @@ EOF
   '';
 
 
-  # Development environment initialization script
+  # Development environment initialization script.
+  # Templates ship with the built system (Nix store path), so dev-init works
+  # no matter where the repo is cloned; template changes need a rebuild.
   devInitScript = pkgs.writeShellScriptBin "dev-init" ''
     #!/usr/bin/env bash
     set -euo pipefail
 
-    TEMPLATE_DIR="${config.home.homeDirectory}/nixos-config/dev-templates"
+    TEMPLATE_DIR="${../dev-templates}"
     
     # Show usage if no arguments
     if [ $# -eq 0 ]; then
@@ -353,9 +358,11 @@ EOF
       fi
     fi
 
-    # Copy template files
+    # Copy template files (chmod: files copied out of the Nix store are
+    # read-only, but the project's flake.nix should be editable)
     echo "📋 Copying template '$TEMPLATE'..."
     cp "$TEMPLATE_PATH/flake.nix" .
+    chmod u+w flake.nix
 
     # Create .envrc for direnv
     echo "📝 Creating .envrc..."

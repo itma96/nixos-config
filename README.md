@@ -188,8 +188,13 @@ python -c "import numpy; print('NumPy ready!')"
 ```bash
 mkdir ~/nixos-config/dev-templates/my-template
 $EDITOR ~/nixos-config/dev-templates/my-template/flake.nix   # define devShells.default
+sudo nixos-rebuild switch --flake ~/nixos-config   # templates ship with the system
 dev-init my-template
 ```
+
+> `dev-init` and `wallpaper-rotate` read their assets from the built system
+> (Nix store), not from the git checkout — so changes to `dev-templates/` or
+> `wallpapers/` take effect after a rebuild.
 
 ---
 
@@ -475,10 +480,10 @@ sudo systemctl start nixos-upgrade.service
 ### Files You Can Safely Modify
 - `~/.env` — your personal environment variables
 - `hosts/<host>/host.nix` / `user.nix` — per-machine capabilities and identity
-- `wallpapers/` — add your own
+- `wallpapers/` — add your own (rebuild to pick them up)
 - `theme/theme.nix` — fallback colours
 - Anything in `home/` — application settings
-- `dev-templates/` — your own development environment templates
+- `dev-templates/` — your own development environment templates (rebuild to pick them up)
 
 ### Files You Should Be Careful With
 - `hosts/<host>/hardware-configuration.nix` — generated, specific to your hardware
