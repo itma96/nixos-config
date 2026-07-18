@@ -1,6 +1,6 @@
 # osConfig is the NixOS system config (host.* lives in modules/host.nix);
 # config here is home-manager's own config, used for the keybind help script.
-{ pkgs, pkgs-unstable, config, osConfig, ...}:
+{ pkgs, config, osConfig, ...}:
 
 let
   # Self-referencing: access our own config to generate a help script
@@ -33,7 +33,9 @@ in
     # This is the single source of truth for Hyprland version and settings
     wayland.windowManager.hyprland = {
     enable = true;
-    package = pkgs-unstable.hyprland; # Use unstable (0.52+) for crash fixes
+    # Inherit the system's Hyprland (pkgs-unstable, set in modules/common.nix)
+    # so the session, the system install, and the portal can never skew.
+    package = osConfig.programs.hyprland.package;
     # Hyprland 0.55 defaults home-manager to generating a Lua config, but HM's
     # Lua serializer is still immature. Force the hyprlang serializer instead;
     # Hyprland 0.55 still loads hyprland.conf as a fallback when no

@@ -108,8 +108,14 @@
   # Desktop Session & Portals
   # ---------------------------------------------------------------------------
   # Hyprland (Wayland)
+  # The compositor and its portal must come from the same channel as the
+  # session package used by home-manager (pkgs-unstable.hyprland in
+  # home/hyprland.nix), otherwise the portal is built against a Hyprland
+  # version we don't run and screen-sharing/screenshots break.
   programs.hyprland = {
     enable = true;
+    package = pkgs-unstable.hyprland;
+    portalPackage = pkgs-unstable.xdg-desktop-portal-hyprland;
     xwayland.enable = true;
   };
 
