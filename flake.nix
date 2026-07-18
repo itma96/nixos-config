@@ -31,7 +31,9 @@
       # anti-patterns, deadnix for dead/unused code.
       checks.${system} = {
         statix = pkgs.runCommand "statix-check" { nativeBuildInputs = [ pkgs.statix ]; } ''
-          statix check ${self}
+          # statix only picks up statix.toml from the working directory.
+          cd ${self}
+          statix check .
           touch $out
         '';
         deadnix = pkgs.runCommand "deadnix-check" { nativeBuildInputs = [ pkgs.deadnix ]; } ''
