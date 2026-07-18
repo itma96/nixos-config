@@ -17,12 +17,30 @@
     let
       theme = import ./theme/theme.nix;
       system = "x86_64-linux";
+      pkgs = nixpkgs.legacyPackages.${system};
       pkgs-unstable = import nixpkgs-unstable {
         inherit system;
         config.allowUnfree = true;
       };
     in
     {
+      # `nix fmt` formats the tree with the official RFC 166 formatter.
+      formatter.${system} = pkgs.nixfmt-rfc-style;
+
+      # Lint checks, run by `nix flake check` (and CI): statix for Nix
+      # anti-patterns, deadnix for dead/unused code.
+      checks.${system} = {
+        statix = pkgs.runCommand "statix-check" { nativeBuildInputs = [ pkgs.statix ]; } ''
+          statix check ${self}
+          touch $out
+        '';
+        deadnix = pkgs.runCommand "deadnix-check" { nativeBuildInputs = [ pkgs.deadnix ]; } ''
+          # hardware-configuration.nix is auto-generated, not hand-maintained.
+          deadnix --fail --exclude ${self}/hosts/*/hardware-configuration.nix -- ${self}
+          touch $out
+        '';
+      };
+
       # Development environment templates, usable from anywhere without a
       # local clone:  nix flake init -t github:itma96/nixos-config#python-ml
       # (locally, dev-init <name> copies the same files from the built system)

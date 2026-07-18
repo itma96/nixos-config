@@ -20,8 +20,9 @@ jobs:
 
       - name: Check flake
         # Evaluates every output, including the full thiccpad NixOS system
-        # (module errors, missing options, type errors). No builds happen.
-        run: nix flake check --no-build
+        # (module errors, missing options, type errors), and builds the
+        # lint checks (statix, deadnix) -- the system itself is not built.
+        run: nix flake check
 
       - name: Dry-run system build
         # Instantiates the whole system closure without downloading or
