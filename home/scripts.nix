@@ -169,7 +169,11 @@ let
     #!/usr/bin/env bash
     
     ENV_FILE="$HOME/.env"
-    
+
+    # The file will hold API keys -- make sure it (and the backup) is only
+    # readable by the owner, regardless of the user's default umask.
+    umask 077
+
     echo "Creating environment variables file at $ENV_FILE"
     echo "Press Enter to skip any variable you don't want to set."
     echo
@@ -178,6 +182,7 @@ let
     if [ -f "$ENV_FILE" ]; then
       echo "Backing up existing $ENV_FILE to $ENV_FILE.backup"
       cp "$ENV_FILE" "$ENV_FILE.backup"
+      chmod 600 "$ENV_FILE.backup"
     fi
     
     # Start with header
@@ -187,7 +192,10 @@ let
 # Edit this file to add or modify environment variables
 
 EOF
-    
+    # umask covers new files only; an overwritten pre-existing file keeps
+    # its old (possibly world-readable) mode, so set it explicitly.
+    chmod 600 "$ENV_FILE"
+
     # Prompt for each variable
     declare -A variables=(
       ["ANTHROPIC_API_KEY"]="Anthropic API key for Claude"
