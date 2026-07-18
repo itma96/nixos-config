@@ -33,8 +33,8 @@ in
     # This is the single source of truth for Hyprland version and settings
     wayland.windowManager.hyprland = {
     enable = true;
-    # Inherit the system's Hyprland (pkgs-unstable, set in modules/common.nix)
-    # so the session, the system install, and the portal don't drift
+    # Inherit the system's Hyprland (modules/common.nix; stable, matching the
+    # mesa/GBM stack) so the session, system install, and portal don't drift
     package = osConfig.programs.hyprland.package;
     # Hyprland 0.55 defaults home-manager to generating a Lua config, but HM's
     # Lua serializer is still immature. Force the hyprlang serializer instead;

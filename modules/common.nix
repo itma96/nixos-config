@@ -108,12 +108,15 @@
   # Desktop Session & Portals
   # ---------------------------------------------------------------------------
   # Hyprland (Wayland)
-  # The compositor and its portal must come from the same channel as the
-  # session package used by home-manager (pkgs-unstable.hyprland in home/hyprland.nix).
+  # Compositor, portal, and mesa/GBM must all come from the SAME nixpkgs
+  # channel. hardware.graphics populates /run/opengl-driver from stable, so
+  # the compositor must be stable too: an unstable Hyprland links unstable
+  # libgbm, can't load the stable DRI drivers, and aborts at login with
+  # "Cannot create a GBM Allocator". Home-manager inherits this package via
+  # osConfig (home/hyprland.nix), so the whole stack moves together -- if you
+  # ever want unstable Hyprland, move hardware.graphics to unstable as well.
   programs.hyprland = {
     enable = true;
-    package = pkgs-unstable.hyprland;
-    portalPackage = pkgs-unstable.xdg-desktop-portal-hyprland;
     xwayland.enable = true;
   };
 
