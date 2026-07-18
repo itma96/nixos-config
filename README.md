@@ -183,6 +183,13 @@ python -c "import numpy; print('NumPy ready!')"
 
 `dev-init` copies the template's `flake.nix`, writes an `.envrc`, and runs `direnv allow`. Entering the directory loads the environment; leaving it unloads it. VS Code (with the direnv extension) picks the environment up automatically.
 
+The templates are also exposed as **flake templates**, so they work on any machine with Nix — no clone of this repo needed:
+
+```bash
+nix flake init -t github:itma96/nixos-config#python-ml
+echo "use flake" > .envrc && direnv allow
+```
+
 ### Creating Custom Templates
 
 ```bash

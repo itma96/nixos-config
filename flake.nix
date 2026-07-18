@@ -23,6 +23,24 @@
       };
     in
     {
+      # Development environment templates, usable from anywhere without a
+      # local clone:  nix flake init -t github:itma96/nixos-config#python-ml
+      # (locally, dev-init <name> copies the same files from the built system)
+      templates = {
+        python-ml = {
+          path = ./dev-templates/python-ml;
+          description = "Python ML environment (numpy, pandas, scikit-learn, matplotlib, jupyter, opencv)";
+        };
+        python-web = {
+          path = ./dev-templates/python-web;
+          description = "Python web environment (flask, django, fastapi, sqlalchemy, postgresql, redis)";
+        };
+        nodejs = {
+          path = ./dev-templates/nodejs;
+          description = "Node.js/TypeScript environment (nodejs, typescript, vite, eslint, prettier)";
+        };
+      };
+
       nixosConfigurations = {
         # --- Lenovo ThinkPad X230 (coreboot + SeaBIOS, legacy boot) ---
         thiccpad = nixpkgs.lib.nixosSystem {
