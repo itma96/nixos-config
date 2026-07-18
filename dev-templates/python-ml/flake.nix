@@ -15,9 +15,7 @@
         devShells.default = pkgs.mkShell {
           buildInputs = with pkgs; [
             python
-            python3Packages.pip
-            python3Packages.virtualenv
-            
+
             # Core ML packages
             python3Packages.numpy
             python3Packages.scipy
@@ -51,18 +49,6 @@
             echo "Python: $(python --version)"
             echo "Available packages: numpy, pandas, scikit-learn, matplotlib, opencv, jupyter"
             export PROJECT_ROOT=$PWD
-            
-            # Create virtual environment if it doesn't exist
-            if [ ! -d ".venv" ]; then
-              echo "Creating virtual environment..."
-              python -m venv .venv
-            fi
-            
-            # Activate virtual environment
-            source .venv/bin/activate
-            
-            # Upgrade pip and install basic requirements
-            pip install --upgrade pip
           '';
         };
       });
