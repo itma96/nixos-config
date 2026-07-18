@@ -13,7 +13,7 @@
         reload_style_on_change = true;
         modules-left = [ "hyprland/workspaces" "mpris" ];
         modules-center = [ "hyprland/window" ];
-        modules-right = [ "backlight" "pulseaudio" "network" "cpu" "memory" "custom/temps" "battery" "custom/keyboard-layout" "clock" "tray" "custom/power" ];
+        modules-right = [ "backlight" "pulseaudio" "network" "cpu" "memory" "temperature" "battery" "custom/keyboard-layout" "clock" "tray" "custom/power" ];
 
         "hyprland/workspaces" = {
           "format" = "{id}";
@@ -82,12 +82,17 @@
           "on-click" = "kitty -e bash -c 'free -h; read'";
         };
 
-        "custom/temps" = {
-          "exec" = "waybar-temps";
-          "format" = "{}";
+        # Native temperature module (replaces the old waybar-temps script).
+        # hwmon-path-abs pins the coretemp sensor by its stable platform path;
+        # bare hwmonN indices shuffle between boots. `find-temp-sensors` helps
+        # locate the equivalent path on other hardware.
+        "temperature" = {
+          "hwmon-path-abs" = "/sys/devices/platform/coretemp.0/hwmon";
+          "input-filename" = "temp1_input";
           "interval" = 10;
-          "tooltip" = true;
-          "tooltip-format" = "CPU and GPU Temperatures";
+          "critical-threshold" = 85;
+          "format" = "󰔏 {temperatureC}°C";
+          "format-critical" = "󰸁 {temperatureC}°C";
           "on-click" = "kitty -e bash -c 'sensors; read'";
         };
 
@@ -185,7 +190,7 @@
         border-radius: 4px;
       }
 
-      #cpu, #memory, #custom-temps, #pulseaudio,
+      #cpu, #memory, #temperature, #pulseaudio,
       #network, #clock, #mpris, #custom-keyboard-layout,
       #backlight, #battery, #custom-power {
         padding: 4px 10px;
@@ -215,7 +220,7 @@
         color: @base;
       }
 
-      #custom-temps.critical {
+      #temperature.critical {
         background: @red;
         color: @base;
         animation: temp-warning 1s ease-in-out infinite alternate;

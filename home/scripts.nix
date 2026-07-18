@@ -106,33 +106,8 @@ let
     esac
   '';
 
-  # Combined temperature display for Waybar
-  waybarTempsScript = pkgs.writeShellScriptBin "waybar-temps" ''
-    #!/usr/bin/env bash
-    
-    # Find CPU temperature from coretemp sensor
-    CPU_TEMP="N/A"
-    for sensor in /sys/class/hwmon/hwmon*/temp*_input; do
-      if [ -f "$sensor" ]; then
-        name_file="$(dirname "$sensor")/name"
-        if [ -f "$name_file" ]; then
-          name=$(cat "$name_file" 2>/dev/null)
-          if [ "$name" = "coretemp" ]; then
-            temp=$(cat "$sensor" 2>/dev/null)
-            if [ -n "$temp" ]; then
-              CPU_TEMP=$((temp / 1000))
-              break
-            fi
-          fi
-        fi
-      fi
-    done
-    
-    # Format output (CPU only)
-    echo "🌡️ $CPU_TEMP°C"
-  '';
-
-  # Find temperature sensors script
+  # Find temperature sensors script (diagnostic helper for picking the
+  # hwmon path used by waybar's native temperature module)
   findTempSensors = pkgs.writeShellScriptBin "find-temp-sensors" ''
     #!/usr/bin/env bash
     echo "=== Finding all temperature sensors ==="
@@ -398,7 +373,6 @@ in
   home.packages = [
     screenshotScript
     findTempSensors
-    waybarTempsScript
     kbLayoutScript
     createEnvScript
     wallpaperRotateScript
