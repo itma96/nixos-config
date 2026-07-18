@@ -31,7 +31,6 @@
       # anti-patterns, deadnix for dead/unused code.
       checks.${system} = {
         statix = pkgs.runCommand "statix-check" { nativeBuildInputs = [ pkgs.statix ]; } ''
-          # statix only picks up statix.toml from the working directory.
           cd ${self}
           statix check .
           touch $out
@@ -43,8 +42,8 @@
         '';
       };
 
-      # Development environment templates, usable from anywhere without a
-      # local clone:  nix flake init -t github:itma96/nixos-config#python-ml
+      # Development templates, usable from anywhere without a local clone:  
+      # nix flake init -t github:itma96/nixos-config#python-ml
       # (locally, dev-init <name> copies the same files from the built system)
       templates = {
         python-ml = {

@@ -1,6 +1,4 @@
 # home/scripts.nix
-# Repo assets (wallpapers/, dev-templates/) are referenced as Nix store paths,
-# so the scripts work regardless of where the repo is cloned.
 { pkgs, ... }:
 
 let
@@ -106,8 +104,7 @@ let
     esac
   '';
 
-  # Find temperature sensors script (diagnostic helper for picking the
-  # hwmon path used by waybar's native temperature module)
+  # Find temperature sensors script
   findTempSensors = pkgs.writeShellScriptBin "find-temp-sensors" ''
     #!/usr/bin/env bash
     echo "=== Finding all temperature sensors ==="
@@ -145,8 +142,6 @@ let
     
     ENV_FILE="$HOME/.env"
 
-    # The file will hold API keys -- make sure it (and the backup) is only
-    # readable by the owner, regardless of the user's default umask.
     umask 077
 
     echo "Creating environment variables file at $ENV_FILE"
@@ -167,8 +162,7 @@ let
 # Edit this file to add or modify environment variables
 
 EOF
-    # umask covers new files only; an overwritten pre-existing file keeps
-    # its old (possibly world-readable) mode, so set it explicitly.
+
     chmod 600 "$ENV_FILE"
 
     # Prompt for each variable
@@ -242,9 +236,6 @@ EOF
   '';
 
   # Random wallpaper rotation script.
-  # The wallpapers ship with the built system (Nix store path), so the script
-  # works no matter where the repo is cloned; adding a wallpaper means adding
-  # the file to wallpapers/ and rebuilding.
   wallpaperRotateScript = pkgs.writeShellScriptBin "wallpaper-rotate" ''
     #!/usr/bin/env bash
     set -euo pipefail
@@ -281,8 +272,6 @@ EOF
 
 
   # Development environment initialization script.
-  # Templates ship with the built system (Nix store path), so dev-init works
-  # no matter where the repo is cloned; template changes need a rebuild.
   devInitScript = pkgs.writeShellScriptBin "dev-init" ''
     #!/usr/bin/env bash
     set -euo pipefail
@@ -341,8 +330,7 @@ EOF
       fi
     fi
 
-    # Copy template files (chmod: files copied out of the Nix store are
-    # read-only, but the project's flake.nix should be editable)
+    # Copy template files
     echo "📋 Copying template '$TEMPLATE'..."
     cp "$TEMPLATE_PATH/flake.nix" .
     chmod u+w flake.nix

@@ -34,7 +34,7 @@ in
     wayland.windowManager.hyprland = {
     enable = true;
     # Inherit the system's Hyprland (pkgs-unstable, set in modules/common.nix)
-    # so the session, the system install, and the portal can never skew.
+    # so the session, the system install, and the portal don't drift
     package = osConfig.programs.hyprland.package;
     # Hyprland 0.55 defaults home-manager to generating a Lua config, but HM's
     # Lua serializer is still immature. Force the hyprlang serializer instead;
@@ -53,9 +53,6 @@ in
         kb_variant = osConfig.host.keyboardVariant;
       };
 
-      # Dark mode is configured declaratively in home/gtk.nix (dconf
-      # color-scheme + gtk3 prefer-dark); no env-var overrides here, they
-      # would shadow the Catppuccin Qt/kvantum theming.
       exec-once = [
         "waybar"
         "nm-applet --indicator"  # NetworkManager tray applet (wifi picker)
