@@ -55,12 +55,12 @@ in
 
       exec-once = [
         "waybar"
+        "pypr"  # pyprland daemon        
         "nm-applet --indicator"  # NetworkManager tray applet (wifi picker)
         "awww-daemon"  # Start awww wallpaper daemon
         "wallpaper-rotate"  # Set random wallpaper at startup
         "wl-paste --type text --watch cliphist store"  # Start clipboard history daemon
         "wl-paste --type image --watch cliphist store"  # Store image clipboard items
-        "pypr"  # pyprland daemon (notes scratchpad, see home/pyprland.nix)
       ];
 
       bind = [
@@ -110,7 +110,7 @@ in
         # -- Clipboard Manager --
         "SUPER, V, exec, cliphist list | wofi --dmenu | cliphist decode | wl-copy"
 
-        # -- Notes Scratchpad (pyprland, monitor-aware; home/pyprland.nix) --
+        # -- Notes Scratchpad  --
         "SUPER, N, exec, pypr toggle notes"
 
         # -- Workspace Navigation --
@@ -185,8 +185,6 @@ in
       };
 
       # Window rules - automatically assign applications to specific workspaces.
-      # (notes scratchpad positioning is handled by pyprland, not a static
-      # rule: rules evaluate once at spawn against the original monitor)
       windowrule = [ ];
     };
   };
