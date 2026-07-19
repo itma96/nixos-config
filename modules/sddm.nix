@@ -3,16 +3,17 @@
 
 let
   # Custom Hyprland session for the greeter. Exec must be an absolute store
-  # path to the *configured* Hyprland: the previous `Exec=start-hyprland`
-  # exited 127 (command not found) and bounced every login back to SDDM --
-  # that launcher only ships with Hyprland >= 0.53, and neither channel's
-  # pinned Hyprland (stable 0.50.x / unstable 0.52.x) has it. Revisit once
-  # the unstable pin reaches 0.53+.
+  # path into the *configured* Hyprland package: a bare `Exec=start-hyprland`
+  # resolves through the session PATH and exits 127 (bouncing every login
+  # back to SDDM) whenever the package in PATH predates the launcher
+  # (Hyprland < 0.53, e.g. the old unstable pin's 0.52.2). start-hyprland
+  # itself is preferred over the raw Hyprland binary: it does the proper
+  # environment setup, and 0.53+ pops a warning when bypassed.
   hyprland-session = pkgs.writeTextDir "share/wayland-sessions/hyprland.desktop" ''
     [Desktop Entry]
     Name=Hyprland
     Comment=An intelligent dynamic tiling Wayland compositor
-    Exec=${config.programs.hyprland.package}/bin/Hyprland
+    Exec=${config.programs.hyprland.package}/bin/start-hyprland
     Type=Application
     DesktopNames=Hyprland
     Keywords=tiling;wayland;compositor;
