@@ -2,13 +2,7 @@
 { config, pkgs, ... }:
 
 let
-  # Custom Hyprland session for the greeter. Exec must be an absolute store
-  # path into the *configured* Hyprland package: a bare `Exec=start-hyprland`
-  # resolves through the session PATH and exits 127 (bouncing every login
-  # back to SDDM) whenever the package in PATH predates the launcher
-  # (Hyprland < 0.53, e.g. the old unstable pin's 0.52.2). start-hyprland
-  # itself is preferred over the raw Hyprland binary: it does the proper
-  # environment setup, and 0.53+ pops a warning when bypassed.
+  # Custom Hyprland session for the greeter.
   hyprland-session = pkgs.writeTextDir "share/wayland-sessions/hyprland.desktop" ''
     [Desktop Entry]
     Name=Hyprland
@@ -97,9 +91,6 @@ in
       background = ../wallpapers/nixos-wallpaper.jpg;
       loginBackground = true;
     })
-    # Provides the "catppuccin-mocha-dark-cursors" theme referenced by
-    # Theme.CursorTheme above; without it the greeter has no visible cursor.
-    catppuccin-cursors.mochaDark
     libsForQt5.qt5.qtquickcontrols2
     libsForQt5.qt5.qtgraphicaleffects
     kdePackages.qtquick3d
@@ -112,21 +103,9 @@ in
   # SDDM's Wayland greeter doesn't read the X11 xkb config, so feed the layout
   # via XKB_DEFAULT_* env vars on the greeter's service (derived from the
   # per-host xkb settings). See sddm/sddm#2149, sddm/sddm#1845.
-  #
-  # NOTE: the Catppuccin theme doesn't render a layout selector, so this is now
-  # mainly a safety net -- it keeps the greeter's keymap correct if SDDM ever 
-  # falls back to its embedded (Breeze) theme.
-  # The greeter also needs the cursor theme via env: Theme.CursorTheme never
-  # reaches the Wayland greeter as XCURSOR_THEME (verified empty in the
-  # greeter's /proc environ), and without XCURSOR_PATH libxcursor/Qt only
-  # search default paths (~/.icons, /usr/share/icons) that don't exist on
-  # NixOS -- login shells get XCURSOR_PATH from /etc/profile, but the
-  # display-manager service doesn't run one. Result: no visible cursor.
   systemd.services.display-manager.environment = {
     XKB_DEFAULT_LAYOUT = config.services.xserver.xkb.layout;
     XKB_DEFAULT_VARIANT = config.services.xserver.xkb.variant;
-    XCURSOR_THEME = "catppuccin-mocha-dark-cursors";
-    XCURSOR_PATH = "/run/current-system/sw/share/icons";
   };
 
 }
