@@ -116,9 +116,17 @@ in
   # NOTE: the Catppuccin theme doesn't render a layout selector, so this is now
   # mainly a safety net -- it keeps the greeter's keymap correct if SDDM ever 
   # falls back to its embedded (Breeze) theme.
+  # The greeter also needs the cursor theme via env: Theme.CursorTheme never
+  # reaches the Wayland greeter as XCURSOR_THEME (verified empty in the
+  # greeter's /proc environ), and without XCURSOR_PATH libxcursor/Qt only
+  # search default paths (~/.icons, /usr/share/icons) that don't exist on
+  # NixOS -- login shells get XCURSOR_PATH from /etc/profile, but the
+  # display-manager service doesn't run one. Result: no visible cursor.
   systemd.services.display-manager.environment = {
     XKB_DEFAULT_LAYOUT = config.services.xserver.xkb.layout;
     XKB_DEFAULT_VARIANT = config.services.xserver.xkb.variant;
+    XCURSOR_THEME = "catppuccin-mocha-dark-cursors";
+    XCURSOR_PATH = "/run/current-system/sw/share/icons";
   };
 
 }
