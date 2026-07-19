@@ -14,8 +14,8 @@
     [scratchpads.notes]
     command = "kitty --title kitty-notes --class kitty-notes --config ~/.config/kitty/yellow-notes.conf -e nano ~/notes.txt"
     class = "kitty-notes"
-    size = "30% 50%"
-    position = "70% 0%"
+    size = "15% 20%"
+    position = "70% 10%"
     lazy = true
   '';
 }
