@@ -97,6 +97,9 @@ in
       background = ../wallpapers/nixos-wallpaper.jpg;
       loginBackground = true;
     })
+    # Provides the "catppuccin-mocha-dark-cursors" theme referenced by
+    # Theme.CursorTheme above; without it the greeter has no visible cursor.
+    catppuccin-cursors.mochaDark
     libsForQt5.qt5.qtquickcontrols2
     libsForQt5.qt5.qtgraphicaleffects
     kdePackages.qtquick3d
