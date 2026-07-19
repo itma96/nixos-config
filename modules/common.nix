@@ -254,6 +254,7 @@
 
         # Desktop shell.
         ../home/hyprland.nix
+        ../home/pyprland.nix
         ../home/waybar.nix
         ../home/wofi.nix
         ../home/wlogout.nix

@@ -60,7 +60,7 @@ in
         "wallpaper-rotate"  # Set random wallpaper at startup
         "wl-paste --type text --watch cliphist store"  # Start clipboard history daemon
         "wl-paste --type image --watch cliphist store"  # Store image clipboard items
-        "[workspace special:notes silent; float; size 400 400] kitty --title kitty-notes --class kitty-notes --config ~/.config/kitty/yellow-notes.conf -e nano ~/notes.txt"  # Notes scratchpad - kitty with nano in yellow theme
+        "pypr"  # pyprland daemon (notes scratchpad, see home/pyprland.nix)
       ];
 
       bind = [
@@ -110,8 +110,8 @@ in
         # -- Clipboard Manager --
         "SUPER, V, exec, cliphist list | wofi --dmenu | cliphist decode | wl-copy"
 
-        # -- Notes Scratchpad --
-        "SUPER, N, togglespecialworkspace, notes"
+        # -- Notes Scratchpad (pyprland, monitor-aware; home/pyprland.nix) --
+        "SUPER, N, exec, pypr toggle notes"
 
         # -- Workspace Navigation --
         "SUPER, 1, workspace, 1"
@@ -185,9 +185,9 @@ in
       };
 
       # Window rules - automatically assign applications to specific workspaces.
-      windowrule = [
-        "match:class ^(kitty-notes)$, move (monitor_w-window_w) 0"
-      ];
+      # (notes scratchpad positioning is handled by pyprland, not a static
+      # rule: rules evaluate once at spawn against the original monitor)
+      windowrule = [ ];
     };
   };
 
