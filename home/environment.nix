@@ -8,7 +8,7 @@ _:
     NIXOS_OZONE_WL = "1";           # Chromium/Electron use Wayland
 
     # Dark mode theming. GTK/Qt dark mode is configured declaratively in
-    # home/gtk.nix -- do not set GTK_THEME/QT_STYLE_OVERRIDE here, they
+    # home/theme.nix -- do not set GTK_THEME/QT_STYLE_OVERRIDE here, they
     # override the Catppuccin/kvantum theming.
     BRAVE_FLAGS = "--enable-features=WebUIDarkMode --force-dark-mode";
 

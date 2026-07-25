@@ -6,10 +6,16 @@
   # Modules
   # ---------------------------------------------------------------------------
   imports = [
-    ./host.nix   # host.* options (keyboardLayout, locales, profiles)
-    ./user.nix   # user.* identity options (username, group, git identity)
-    ./sddm.nix   # SDDM display manager (shared, host-agnostic)
+    ./host.nix     # host.* options (keyboardLayout, locales, profiles)
+    ./user.nix     # user.* identity options (username, group, git identity)
+    ./sddm.nix     # SDDM display manager (shared, host-agnostic)
+    ./snap.nix     # Snap package manager
+    ./flatpak.nix  # Flatpak package manager
   ];
+
+  # Enable Snap and Flatpak for all hosts by default.
+  snap.enable = true;
+  flatpak.enable = true;
 
   # ---------------------------------------------------------------------------
   # Host Facts
@@ -260,7 +266,7 @@
         ../home/wlogout.nix
         ../home/hyprlock.nix
         ../home/service.nix
-        ../home/gtk.nix
+        ../home/theme.nix
 
         # Applications.
         ../home/browsers.nix

@@ -156,7 +156,7 @@ After editing, the list reads (catppuccin module line unchanged):
       ../../home/environment.nix
       ../../home/default-apps.nix
       ../../home/service.nix
-      ../../home/gtk.nix
+      ../../home/theme.nix
 ```
 
 - [ ] **Step 4: Commit**
@@ -329,7 +329,7 @@ git commit -m "flake: multi-host (thiccpad + relocated larry-desktop)"
         ../home/environment.nix
         ../home/default-apps.nix
         ../home/service.nix
-        ../home/gtk.nix
+        ../home/theme.nix
       ];
       catppuccin = {
         enable = true;

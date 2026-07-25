@@ -1,4 +1,4 @@
-# home/gtk.nix
+# home/theme.nix
 { pkgs, ... }:
 
 {

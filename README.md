@@ -89,7 +89,7 @@ This flake is structured as a **multi-host** configuration: shared logic lives i
 │   ├── scripts.nix              # 📜 Custom shell scripts (screenshot, kb-layout, dev-init…)
 │   ├── shell.nix / git.nix / cli-tools.nix / direnv.nix
 │   ├── kitty.nix / vscode.nix / neovim.nix / browsers.nix / 1password.nix
-│   ├── wofi.nix / wlogout.nix / hyprlock.nix / service.nix / gtk.nix
+│   ├── wofi.nix / wlogout.nix / hyprlock.nix / service.nix / theme.nix
 │   └── environment.nix / default-apps.nix
 │
 ├── dev-templates/               # 🚀 Project-specific development environments
@@ -220,7 +220,7 @@ All configuration files include comprehensive inline documentation to help you u
 - **[`home/waybar.nix`](./home/waybar.nix)** — status bar modules (brightness, battery, keyboard-layout indicator, power button…)
 - **[`home/packages.nix`](./home/packages.nix)** — user packages by category, capability-gated through `osConfig.host.*`
 - **[`home/shell.nix`](./home/shell.nix)** — Zsh with Oh My Zsh, aliases, and shell integrations
-- **[`home/gtk.nix`](./home/gtk.nix)** — GTK theming for consistent dark mode
+- **[`home/theme.nix`](./home/theme.nix)** — GTK/Qt theming and dark-mode preferences
 
 The documentation focuses on **why** things are configured a certain way rather than just **what** each option does, making it easier for others to understand and adapt the configuration.
 
