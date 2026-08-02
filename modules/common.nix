@@ -274,6 +274,7 @@
         ../home/vscode.nix
         ../home/neovim.nix
         ../home/1password.nix
+        ../home/bitwarden.nix
 
         # Shell, Git, and user scripts.
         ../home/shell.nix
