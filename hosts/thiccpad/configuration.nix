@@ -1,5 +1,5 @@
 # configuration.nix - Lenovo ThinkPad X230
-_:
+{ config, ... }:
 
 {
   imports = [
@@ -31,10 +31,29 @@ _:
   services.thermald.enable = true;
   powerManagement.enable = true;
 
-  # --- Firewall: no extra ports (desktop's Minecraft ports intentionally omitted) ---
-  networking.firewall.allowedTCPPorts = [ ];
-  networking.firewall.allowedUDPPorts = [ ];
-
   # Swap is provided by the partition declared in hardware-configuration.nix
   # (sda2), so no swapfile is defined here.
+
+  # --- Audio: prefer built-in audio ---
+  # Give PCI (built-in) audio higher priority so it's always the default.
+  home-manager.users.${config.user.username} = {
+    xdg.configFile."wireplumber/wireplumber.conf.d/50-prefer-builtin-audio.conf".text = ''
+      monitor.alsa.rules = [
+        {
+          matches = [
+            { node.name = "~alsa_output.pci-*" }
+          ]
+          actions = {
+            update-props = {
+              priority.session = 1000
+            }
+          }
+        }
+      ]
+    '';
+  };
+
+  # --- Firewall: no extra ports  ---
+  networking.firewall.allowedTCPPorts = [ ];
+  networking.firewall.allowedUDPPorts = [ ];
 }
