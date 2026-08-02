@@ -1,6 +1,17 @@
 # modules/common.nix - Shared system + home-manager config, parametrized per host.
 { config, lib, pkgs, pkgs-unstable, theme, catppuccin, ... }:
 
+let
+  # Auto-discover host-specific modules from hosts/<hostname>/home/.
+  # Any .nix file dropped there is automatically imported.
+  hostModulesDir = ../hosts/${config.host.hostname}/home;
+  hostModules =
+    if builtins.pathExists hostModulesDir
+    then
+      let modules = builtins.readDir hostModulesDir;
+      in map (name: hostModulesDir + "/${name}") (builtins.attrNames modules)
+    else [];
+in
 {
   # ---------------------------------------------------------------------------
   # Modules
@@ -289,7 +300,11 @@
         ../home/cli-tools.nix
         ../home/scripts.nix
         ../home/direnv.nix
-      ];
+      ]
+      
+      # Host-specific modules
+      ++ hostModules;
+
       catppuccin = {
         enable = true;
         flavor = "mocha";
