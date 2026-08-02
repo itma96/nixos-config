@@ -4,8 +4,8 @@
 {
   home.packages = [ pkgs.pyprland ];
 
-  # pyprland reads ~/.config/hypr/pyprland.toml.
-  xdg.configFile."hypr/pyprland.toml".text = ''
+  # pyprland config at ~/.config/pypr/config.toml (new location since v2.x).
+  xdg.configFile."pypr/config.toml".text = ''
     [pyprland]
     plugins = ["scratchpads"]
 
