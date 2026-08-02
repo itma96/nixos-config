@@ -11,6 +11,9 @@
     };
 
     catppuccin.url = "github:catppuccin/nix/d75e3fe67f49728cb5035bc791f4b9065ff3a2c9";
+
+    nix-snapd.url = "github:nix-community/nix-snapd";
+    nix-snapd.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, catppuccin, ... }@inputs:
@@ -69,6 +72,7 @@
             ./hosts/thiccpad/configuration.nix
             home-manager.nixosModules.home-manager
             catppuccin.nixosModules.catppuccin
+            inputs.nix-snapd.nixosModules.default
           ];
         };
       };
