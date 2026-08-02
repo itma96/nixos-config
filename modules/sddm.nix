@@ -46,7 +46,8 @@ in
           Current = "catppuccin-mocha-mauve";
           ThemeDir = "/run/current-system/sw/share/sddm/themes";
           FacesDir = "/var/lib/AccountsService/icons";
-          CursorTheme = "catppuccin-mocha-dark-cursors";
+          CursorTheme = "Bibata-Modern-Classic";
+          CursorSize = 24;
           Font = "JetBrainsMono Nerd Font";
           EnableAvatars = true;
           DisableAvatarsThreshold = 7;
@@ -91,6 +92,7 @@ in
       background = ../wallpapers/nixos-wallpaper.jpg;
       loginBackground = true;
     })
+    bibata-cursors
     libsForQt5.qt5.qtquickcontrols2
     libsForQt5.qt5.qtgraphicaleffects
     kdePackages.qtquick3d
