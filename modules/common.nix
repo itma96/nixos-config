@@ -129,7 +129,14 @@
   xdg.portal = {
     enable = true;
     extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
-    config.common.default = "*";
+    config.common = {
+      default = [ "hyprland" "gtk" ];
+      # The Settings interface provides system preferences (color-scheme, fonts,
+      # accent-color) to apps via D-Bus. Hyprland's portal doesn't implement it
+      # (it focuses on Wayland-specific things like screencasts), so we route
+      # Settings requests to the GTK portal which reads from dconf.
+      "org.freedesktop.impl.portal.Settings" = [ "gtk" ];
+    };
   };
 
   security.pam.services.hyprlock = {};
