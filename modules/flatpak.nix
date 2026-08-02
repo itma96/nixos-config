@@ -2,7 +2,7 @@
 #
 # Enables Flatpak with XDG portal integration. Flatpak apps integrate well
 # with NixOS since they bundle their own dependencies.
-{ config, lib, pkgs, ... }:
+{ config, lib, ... }:
 
 {
   options.flatpak = {
