@@ -204,6 +204,25 @@ in
   };
 
   # ---------------------------------------------------------------------------
+  # Dynamic Linking (nix-ld)
+  # ---------------------------------------------------------------------------
+  # Enable nix-ld to run unpatched dynamically linked binaries (e.g., VSCode
+  # extensions that ship native binaries for generic Linux).
+  # This provides a stub /lib/ld-linux-x86-64.so.2 that redirects to Nix store.
+  programs.nix-ld = {
+    enable = true;
+    # Common libraries needed by most dynamically linked binaries.
+    # Add more here if specific binaries fail with missing .so errors.
+    libraries = with pkgs; [
+      stdenv.cc.cc.lib
+      zlib
+      openssl
+      curl
+      icu
+    ];
+  };
+
+  # ---------------------------------------------------------------------------
   # Virtualisation
   # ---------------------------------------------------------------------------
   virtualisation.podman = {
