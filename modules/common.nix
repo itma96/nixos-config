@@ -1,5 +1,5 @@
 # modules/common.nix - Shared system + home-manager config, parametrized per host.
-{ config, lib, pkgs, pkgs-unstable, theme, catppuccin, ... }:
+{ inputs, config, lib, pkgs, pkgs-unstable, theme, catppuccin, ... }:
 
 let
   # Auto-discover host-specific modules from hosts/<hostname>/home/.
@@ -266,7 +266,7 @@ in
     backupFileExtension = "backup";
     # host.* is read by home modules via osConfig (the system config), so it
     # doesn't need to be threaded through extraSpecialArgs.
-    extraSpecialArgs = { inherit pkgs-unstable theme; };
+    extraSpecialArgs = { inherit inputs pkgs pkgs-unstable theme; };
     users.${config.user.username} = {
       imports = [
         catppuccin.homeModules.catppuccin

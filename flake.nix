@@ -2,6 +2,9 @@
   description = "andrei's NixOS configuration (multi-host)";
 
   inputs = {
+    # -------------------------------------------------------------------------
+    # Core
+    # -------------------------------------------------------------------------
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
 
@@ -14,6 +17,13 @@
 
     nix-snapd.url = "github:nix-community/nix-snapd";
     nix-snapd.inputs.nixpkgs.follows = "nixpkgs";
+
+    # -------------------------------------------------------------------------
+    # Host-specific
+    # -------------------------------------------------------------------------
+    # thiccpad:
+    herdr.url = "github:ogulcancelik/herdr";
+    herdr.inputs.nixpkgs.follows = "nixpkgs-unstable";
   };
 
   outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, catppuccin, ... }@inputs:
