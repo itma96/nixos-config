@@ -52,7 +52,7 @@ This NixOS configuration brings together carefully chosen tools to create a seam
 | **Terminal & Shell** | **Terminal:** [Kitty](./home/kitty.nix) │ **Shell:** [Zsh](./home/shell.nix) + [Oh My Zsh](https://ohmyz.sh/) │ **Prompt:** [Starship](https://starship.rs/) |
 | **Tooling**       | **Launcher:** [Wofi](./home/wofi.nix) │ **Power Menu:** [wlogout](./home/wlogout.nix) │ **Notifications:** [Mako](https://github.com/emersion/mako) │ **File Manager:** [Thunar](https://docs.xfce.org/xfce/thunar/start) |
 | **Apps**          | **Editors:** [Neovim](./home/neovim.nix), [VS Code](./home/vscode.nix) │ **Browsers:** [Brave & Firefox](./home/browsers.nix) │ **Notes:** Obsidian │ **Passwords:** 1Password, Bitwarden │ **Media:** VLC, Loupe |
-| **Per-Host Profiles** | **Gaming** (Steam, Proton, gamescope) and **Development** (toolchains, AI CLIs) toggled per machine via `host.gaming` / `host.development` |
+| **Per-Host Profiles** | **Gaming** (Steam, Proton, gamescope) and **Development** (toolchains, AWS and Kubernetes CLIs, AI CLIs) toggled per machine via `host.gaming` / `host.development` |
 
 *...plus custom scripts (screenshot, keyboard-layout indicator, wallpaper rotation, temperature sensors), hand-picked fonts, and countless quality-of-life tweaks!*
 
@@ -118,7 +118,7 @@ The core idea behind this fork is that **shared modules should never hardcode a 
 | `consoleKeyMap` | str | TTY keymap (naming differs from XKB) |
 | `gpu` | enum `intel`/`amd`/`nvidia` | Selects VAAPI driver + GPU monitoring tool |
 | `gaming` | bool | Enables Steam/Proton/gamescope and friends |
-| `development` | bool | Enables language toolchains + AI coding CLIs |
+| `development` | bool | Enables language toolchains + AWS and Kubernetes CLIs + AI coding CLIs |
 | `stateVersion` | str | Pinned at install time — do not change casually |
 
 ### `user.*` — *who* uses it ([`modules/user.nix`](./modules/user.nix))
@@ -168,7 +168,7 @@ Any `.nix` file dropped into `hosts/<hostname>/home/` is automatically imported 
 
 This configuration favours **project-specific, reproducible development environments** over heavy system-wide package installation, using Nix flakes and direnv. Global tooling is deliberately lightweight; per-project flakes carry the heavy dependencies.
 
-> The system-wide development toolchain (Python, Node, Go, Rust, compilers, AI coding CLIs) is itself gated behind `host.development` — it only installs on machines that opt in.
+> The system-wide development toolchain (Python, Node, Go, Rust, compilers, AWS and Kubernetes CLIs, AI coding CLIs) is itself gated behind `host.development` — it only installs on machines that opt in.
 
 **Benefits:**
 - ✅ **Faster system rebuilds** — only essential tools installed globally

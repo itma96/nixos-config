@@ -86,6 +86,10 @@
       rustup             # Rust toolchain manager (rustc, cargo)
       jdk                # Java Development Kit
 
+      # Cloud & Kubernetes
+      awscli2            # AWS CLI (aws command)
+      kubectl            # Kubernetes CLI
+
       # C/C++ toolchain
       gcc                # GNU C/C++ compiler
       gnumake            # Build automation
