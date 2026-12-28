@@ -163,6 +163,10 @@ in
           };
         };
 
+        # Keep each split's direction. Without this, "toggle split"
+        # (Super+Shift+P) has no effect.
+        dwindle.preserve_split = true;
+
         animations.enabled = true;
       };
 
