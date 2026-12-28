@@ -3,6 +3,9 @@
 {
   programs.vscode = {
     enable = true;
+    # From unstable, like the extensions below: the VS Code in 26.11 doesn't tell
+    # Copilot's helper where OpenSSL is.
+    package = pkgs-unstable.vscode;
 
     # VSCode profiles separate settings/extensions per workflow
     profiles.default.userSettings = {
