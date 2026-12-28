@@ -1,4 +1,4 @@
-{ pkgs, config, ... }:
+{ pkgs, ... }:
 
 {
   # Install the hyprlock package
@@ -15,7 +15,7 @@
     }
 
     background {
-        path = ${config.home.homeDirectory}/nixos-config/wallpapers/nixos-wallpaper.jpg
+        path = ${../wallpapers/nixos-wallpaper.jpg}
         blur_passes = 3
         blur_size = 8
     }

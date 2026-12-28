@@ -1,4 +1,4 @@
-{ pkgs-unstable, ... }:
+{ lib, pkgs, pkgs-unstable, ... }:
 
 {
   programs.vscode = {
@@ -10,7 +10,7 @@
         
         # Nix language server configuration
         "nix.enableLanguageServer" = true;
-        "nix.serverPath" = "nixd";
+        "nix.serverPath" = lib.getExe pkgs.nixd;
         
         # Direnv integration
         "direnv.restart.automatic" = true;
