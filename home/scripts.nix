@@ -254,7 +254,6 @@ EOF
       echo "  dev-init python-ml    # Initialize Python ML environment"
       echo "  dev-init python-web   # Initialize Python web environment"
       echo "  dev-init nodejs       # Initialize Node.js environment"
-      echo "  dev-init go           # Initialize Go environment"
       exit 0
     fi
 
