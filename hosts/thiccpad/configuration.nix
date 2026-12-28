@@ -36,7 +36,6 @@
 
   # --- Audio: prefer built-in audio ---
   # Give PCI (built-in) audio higher priority so it's always the default.
-  # USB outputs get about 1100 on their own, so the value has to be above that.
   home-manager.users.${config.user.username} = {
     xdg.configFile."wireplumber/wireplumber.conf.d/50-prefer-builtin-audio.conf".text = ''
       monitor.alsa.rules = [
@@ -46,7 +45,7 @@
           ]
           actions = {
             update-props = {
-              priority.session = 1200
+              priority.session = 1000
             }
           }
         }
