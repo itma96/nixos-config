@@ -83,6 +83,9 @@
       uv                 # Python tool runner (pipx alternative)
       nodejs             # JavaScript runtime
       go                 # Go compiler
+      gopls              # Go language server
+      delve              # Go debugger
+      golangci-lint      # Go linter
       rustup             # Rust toolchain manager (rustc, cargo)
       jdk                # Java Development Kit
 

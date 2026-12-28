@@ -284,10 +284,27 @@ EOF
       fi
     fi
 
+    # Check if a different .envrc already exists
+    WRITE_ENVRC=true
+    if [ -f ".envrc" ] && [ "$(cat .envrc)" != "use flake" ]; then
+      echo "⚠️  .envrc already exists in current directory"
+      echo -n "Overwrite? (y/N): "
+      read -r response
+      if [[ ! "$response" =~ ^[Yy]$ ]]; then
+        WRITE_ENVRC=false
+      fi
+    fi
+
     # Copy template files
     echo "📋 Copying template '$TEMPLATE'..."
     cp "$TEMPLATE_PATH/flake.nix" .
     chmod u+w flake.nix
+
+    if [ "$WRITE_ENVRC" = false ]; then
+      echo "✅ Created flake.nix and kept your .envrc"
+      echo "💡 To load the environment, add 'use flake' to .envrc and run 'direnv allow'"
+      exit 0
+    fi
 
     # Create .envrc for direnv
     echo "📝 Creating .envrc..."
