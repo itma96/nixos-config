@@ -72,7 +72,6 @@ in
         "SUPER, B, exec, brave-dark"
         "SUPER SHIFT, B, exec, firefox"
         "SUPER, L, exec, hyprlock"
-        "SUPER, R, exec, cider"
         "SUPER, X, exec, wlogout" 
 
         # -- Screenshots --
@@ -159,7 +158,6 @@ in
         gaps_in = 5;
         gaps_out = 10;
         border_size = 2;
-        allow_tearing = true; # Reduces input lag for gaming
         # Border colors will be set by Catppuccin theme
       };
 

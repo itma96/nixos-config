@@ -1,4 +1,4 @@
-{ pkgs-unstable, ... }:
+{ config, pkgs-unstable, ... }:
 {
   home.packages = [
     # 1Password packages use underscores in Nix, not hyphens
@@ -16,17 +16,15 @@
   # SSH configuration for 1Password integration
   programs.ssh = {
     enable = true;
-    
-    # Global SSH configuration
-    extraConfig = ''
-      # Use 1Password SSH agent
-      IdentityAgent ~/.1password/agent.sock
-      
-      # Load keys from 1Password on demand
-      AddKeysToAgent yes
-      
-      # Use SSH key comments for better organization in 1Password
-      IdentitiesOnly yes
-    '';
+    enableDefaultConfig = false;
+
+    # Offer the keys held by the 1Password SSH agent. Do not add
+    # IdentitiesOnly here: without a matching IdentityFile it stops ssh from
+    # offering any agent key at all.
+    settings."*".IdentityAgent = "~/.1password/agent.sock";
   };
+
+  # For tools that talk to the agent directly (ssh-add, git signing). Session
+  # variables are quoted, so "~" would not be expanded here.
+  home.sessionVariables.SSH_AUTH_SOCK = "${config.home.homeDirectory}/.1password/agent.sock";
 }
