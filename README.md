@@ -35,7 +35,6 @@ This repository is the living blueprint of my desktops, crafted with [NixOS](htt
 - [Adapting This Repo to a New Host](#-adapting-this-repo-to-a-new-host)
 - [Troubleshooting & FAQ](#-troubleshooting--faq)
 - [A Glimpse of the Desktop](#-a-glimpse-of-the-desktop)
-- [Key Features & Topics](#-key-features--topics)
 - [Acknowledgements](#-acknowledgements)
 - [Licence](#-licence)
 
@@ -52,7 +51,7 @@ This NixOS configuration brings together carefully chosen tools to create a seam
 | **Visuals**       | **Bar:** [Waybar](./home/waybar.nix) │ **Lock Screen:** [Hyprlock](./home/hyprlock.nix) │ **Wallpaper:** [awww](./home/service.nix) (animated) |
 | **Terminal & Shell** | **Terminal:** [Kitty](./home/kitty.nix) │ **Shell:** [Zsh](./home/shell.nix) + [Oh My Zsh](https://ohmyz.sh/) │ **Prompt:** [Starship](https://starship.rs/) |
 | **Tooling**       | **Launcher:** [Wofi](./home/wofi.nix) │ **Power Menu:** [wlogout](./home/wlogout.nix) │ **Notifications:** [Mako](https://github.com/emersion/mako) │ **File Manager:** [Thunar](https://docs.xfce.org/xfce/thunar/start) |
-| **Apps**          | **Editors:** [Neovim](./home/neovim.nix), [VS Code](./home/vscode.nix) │ **Browsers:** [Brave & Firefox](./home/browsers.nix) │ **Notes:** Obsidian │ **Passwords:** 1Password │ **Media:** VLC, Loupe |
+| **Apps**          | **Editors:** [Neovim](./home/neovim.nix), [VS Code](./home/vscode.nix) │ **Browsers:** [Brave & Firefox](./home/browsers.nix) │ **Notes:** Obsidian │ **Passwords:** 1Password, Bitwarden │ **Media:** VLC, Loupe |
 | **Per-Host Profiles** | **Gaming** (Steam, Proton, gamescope) and **Development** (toolchains, AI CLIs) toggled per machine via `host.gaming` / `host.development` |
 
 *...plus custom scripts (screenshot, keyboard-layout indicator, wallpaper rotation, temperature sensors), hand-picked fonts, and countless quality-of-life tweaks!*
@@ -72,7 +71,9 @@ This flake is structured as a **multi-host** configuration: shared logic lives i
 │   │                            #     Hyprland, graphics, fonts, Home Manager wiring
 │   ├── host.nix                 # 🏷️ `host.*` options schema (machine capabilities)
 │   ├── user.nix                 # 👤 `user.*` options schema (identity / git)
-│   └── sddm.nix                 # 🔐 SDDM display manager + Catppuccin greeter
+│   ├── sddm.nix                 # 🔐 SDDM display manager + Catppuccin greeter
+│   ├── snap.nix                 # 📦 Snap support (nix-snapd)
+│   └── flatpak.nix              # 📦 Flatpak support
 │
 ├── hosts/                       # 💻 Per-machine configuration
 │   └── thiccpad/                #     Lenovo ThinkPad X230 (coreboot+SeaBIOS, GRUB legacy, Intel)
@@ -88,8 +89,9 @@ This flake is structured as a **multi-host** configuration: shared logic lives i
 │   ├── waybar.nix               # 📊 Status bar modules and styling
 │   ├── packages.nix             # 📦 User packages (capability-gated via osConfig.host.*)
 │   ├── scripts.nix              # 📜 Custom shell scripts (screenshot, kb-layout, dev-init…)
-│   ├── shell.nix / git.nix / cli-tools.nix / direnv.nix
-│   ├── kitty.nix / vscode.nix / neovim.nix / browsers.nix / 1password.nix
+│   ├── shell.nix / git.nix / direnv.nix
+│   ├── kitty.nix / vscode.nix / neovim.nix / browsers.nix
+│   ├── 1password.nix / bitwarden.nix / pyprland.nix
 │   ├── wofi.nix / wlogout.nix / hyprlock.nix / service.nix / theme.nix
 │   └── environment.nix / default-apps.nix
 │
@@ -183,7 +185,7 @@ Pre-configured environments live in [`dev-templates/`](./dev-templates):
 |----------|----------|-------------------|
 | **python-ml** | Machine Learning | numpy, pandas, scikit-learn, matplotlib, jupyter, opencv |
 | **python-web** | Web Development | flask, django, fastapi, sqlalchemy, postgresql, redis |
-| **nodejs** | JavaScript/TypeScript | nodejs, typescript, vite, eslint, prettier, jest |
+| **nodejs** | JavaScript/TypeScript | nodejs, typescript, eslint, prettier, yarn, pnpm |
 
 ### The `dev-init` Workflow
 
@@ -280,7 +282,7 @@ Core desktop functionality and utilities pulled from the stable channel for reli
 
 #### Tier 2: Applications & Tools (Unstable Channel)
 **Location:** [`home/packages.nix`](./home/packages.nix)
-Desktop applications that benefit from the latest features (Hyprland, discord, obsidian, screenshot tools, media apps).
+Desktop applications that benefit from the latest features (discord, obsidian, screenshot tools, media apps).
 
 #### Tier 3: Development Environments (Project-Specific Flakes)
 **Location:** [`dev-templates/`](./dev-templates) and individual projects
@@ -425,6 +427,7 @@ Because all machine-specific facts live in `host.*` / `user.*`, adding a machine
        ./hosts/<name>/configuration.nix
        home-manager.nixosModules.home-manager
        catppuccin.nixosModules.catppuccin
+       inputs.nix-snapd.nixosModules.default
      ];
    };
    ```
@@ -499,7 +502,6 @@ nix-collect-garbage -d             # User environment
 
 # Force scheduled services
 sudo systemctl start nix-gc.service
-sudo systemctl start nixos-upgrade.service
 ```
 
 ### Files You Can Safely Modify
@@ -513,6 +515,7 @@ sudo systemctl start nixos-upgrade.service
 ### Files You Should Be Careful With
 - `hosts/<host>/hardware-configuration.nix` — generated, specific to your hardware
 - `flake.lock` — pins dependency versions; let Nix manage it
+
 ---
 
 ## 📸 A Glimpse of the Desktop
