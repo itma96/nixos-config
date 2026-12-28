@@ -13,17 +13,17 @@
     eval "$(bw completion --shell zsh)"
   '';
 
-  # Browser integration: Bitwarden native messaging host configuration.
-  # This allows the browser extension to communicate with the desktop app.
+  # Browser integration. When "Allow browser integration" is enabled in the
+  # desktop app, it writes the native messaging manifests for Firefox, Chrome
+  # and Chromium itself, so those must stay unmanaged. It does not know about
+  # Brave, so that manifest is declared here (modelled on the app's own).
   # The extension must still be installed manually in the browser.
-  home.file.".mozilla/native-messaging-hosts/com.8bit.bitwarden.json".source =
-    "${pkgs-unstable.bitwarden-desktop}/lib/mozilla/native-messaging-hosts/com.8bit.bitwarden.json";
-
-  # Chromium-based browsers (Brave, Chrome, Chromium, Edge)
-  home.file.".config/BraveSoftware/Brave-Browser/NativeMessagingHosts/com.8bit.bitwarden.json".source =
-    "${pkgs-unstable.bitwarden-desktop}/etc/chromium/native-messaging-hosts/com.8bit.bitwarden.json";
-  home.file.".config/google-chrome/NativeMessagingHosts/com.8bit.bitwarden.json".source =
-    "${pkgs-unstable.bitwarden-desktop}/etc/chromium/native-messaging-hosts/com.8bit.bitwarden.json";
-  home.file.".config/chromium/NativeMessagingHosts/com.8bit.bitwarden.json".source =
-    "${pkgs-unstable.bitwarden-desktop}/etc/chromium/native-messaging-hosts/com.8bit.bitwarden.json";
+  xdg.configFile."BraveSoftware/Brave-Browser/NativeMessagingHosts/com.8bit.bitwarden.json".text =
+    builtins.toJSON {
+      name = "com.8bit.bitwarden";
+      description = "Bitwarden desktop <-> browser bridge";
+      path = "${pkgs-unstable.bitwarden-desktop}/libexec/desktop_proxy";
+      type = "stdio";
+      allowed_origins = [ "chrome-extension://nngceckbapebfimnlniiiahkandclblb/" ];
+    };
 }
