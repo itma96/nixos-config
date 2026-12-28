@@ -15,9 +15,7 @@
         devShells.default = pkgs.mkShell {
           buildInputs = with pkgs; [
             python
-            python3Packages.pip
-            python3Packages.virtualenv
-            
+
             # Web frameworks
             python3Packages.flask
             python3Packages.django
@@ -61,19 +59,7 @@
             echo "Available frameworks: Flask, Django, FastAPI"
             echo "Databases: PostgreSQL, Redis, MongoDB"
             export PROJECT_ROOT=$PWD
-            
-            # Create virtual environment if it doesn't exist
-            if [ ! -d ".venv" ]; then
-              echo "Creating virtual environment..."
-              python -m venv .venv
-            fi
-            
-            # Activate virtual environment
-            source .venv/bin/activate
-            
-            # Upgrade pip
-            pip install --upgrade pip
-            
+
             # Start local services if needed
             echo "💡 Run 'pg_ctl -D .postgres start' to start local PostgreSQL"
             echo "💡 Run 'redis-server' to start local Redis"

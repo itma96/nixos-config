@@ -1,53 +1,90 @@
 {
-  description = "Larry's NixOS Configuration";
-  
-  # Binary cache configuration for CUDA packages
-  nixConfig = {
-    extra-substituters = [
-      "https://cuda-maintainers.cachix.org"
-    ];
-    extra-trusted-public-keys = [
-      "cuda-maintainers.cachix.org-1:0dq3bujKpuEPMCX6U4WylrUDZ9JyUG0VpVZa7CNfq5E="
-    ];
-  };
+  description = "andrei's NixOS configuration (multi-host)";
 
   inputs = {
-    # Stable release branch for reliable system packages
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-25.05"; 
-    # Unstable branch for latest packages (Firefox, development tools, etc.)
+    # -------------------------------------------------------------------------
+    # Core
+    # -------------------------------------------------------------------------
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-25.05";
-      inputs.nixpkgs.follows = "nixpkgs"; # Use same nixpkgs version for consistency
+      url = "github:nix-community/home-manager/release-26.05";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Catppuccin theming for comprehensive application support
     catppuccin.url = "github:catppuccin/nix/d75e3fe67f49728cb5035bc791f4b9065ff3a2c9";
+
+    nix-snapd.url = "github:nix-community/nix-snapd";
+    nix-snapd.inputs.nixpkgs.follows = "nixpkgs";
+
+    # -------------------------------------------------------------------------
+    # Host-specific
+    # -------------------------------------------------------------------------
+    # thiccpad:
+    herdr.url = "github:ogulcancelik/herdr";
+    herdr.inputs.nixpkgs.follows = "nixpkgs-unstable";
   };
 
-  outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, catppuccin, ... }@inputs: 
+  outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, catppuccin, ... }@inputs:
     let
       theme = import ./theme/theme.nix;
       system = "x86_64-linux";
-      
-      # Import unstable packages with unfree software enabled
+      pkgs = nixpkgs.legacyPackages.${system};
       pkgs-unstable = import nixpkgs-unstable {
         inherit system;
-        config.allowUnfree = true; # Allow proprietary software like Steam, Discord, etc.
+        config.allowUnfree = true;
       };
     in
-  {
-    nixosConfigurations = {
-      "larry-desktop" = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        specialArgs = { inherit inputs pkgs-unstable theme catppuccin; }; # Pass variables to all modules
-        modules = [
-          ./configuration.nix # System-level configuration
-          home-manager.nixosModules.home-manager # User environment management
-          catppuccin.nixosModules.catppuccin # Catppuccin theming support
-        ];
+    {
+      # `nix fmt` formats the tree with the official RFC 166 formatter.
+      formatter.${system} = pkgs.nixfmt-rfc-style;
+
+      # Lint checks, run by `nix flake check` (and CI): statix for Nix
+      # anti-patterns, deadnix for dead/unused code.
+      checks.${system} = {
+        statix = pkgs.runCommand "statix-check" { nativeBuildInputs = [ pkgs.statix ]; } ''
+          cd ${self}
+          statix check .
+          touch $out
+        '';
+        deadnix = pkgs.runCommand "deadnix-check" { nativeBuildInputs = [ pkgs.deadnix ]; } ''
+          # hardware-configuration.nix is auto-generated, not hand-maintained.
+          deadnix --fail --exclude ${self}/hosts/*/hardware-configuration.nix -- ${self}
+          touch $out
+        '';
+      };
+
+      # Development templates, usable from anywhere without a local clone:  
+      # nix flake init -t github:itma96/nixos-config#python-ml
+      # (locally, dev-init <name> copies the same files from the built system)
+      templates = {
+        python-ml = {
+          path = ./dev-templates/python-ml;
+          description = "Python ML environment (numpy, pandas, scikit-learn, matplotlib, jupyter, opencv)";
+        };
+        python-web = {
+          path = ./dev-templates/python-web;
+          description = "Python web environment (flask, django, fastapi, sqlalchemy, postgresql, redis)";
+        };
+        nodejs = {
+          path = ./dev-templates/nodejs;
+          description = "Node.js/TypeScript environment (nodejs, typescript, eslint, prettier, yarn, pnpm)";
+        };
+      };
+
+      nixosConfigurations = {
+        # --- Lenovo ThinkPad X230 (coreboot + SeaBIOS, legacy boot) ---
+        thiccpad = nixpkgs.lib.nixosSystem {
+          inherit system;
+          specialArgs = { inherit inputs pkgs-unstable theme catppuccin; };
+          modules = [
+            ./hosts/thiccpad/configuration.nix
+            home-manager.nixosModules.home-manager
+            catppuccin.nixosModules.catppuccin
+            inputs.nix-snapd.nixosModules.default
+          ];
+        };
       };
     };
-  };
 }

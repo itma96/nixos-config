@@ -1,0 +1,113 @@
+# sddm.nix - SDDM Display Manager Configuration with Catppuccin Theme
+{ config, pkgs, ... }:
+
+let
+  # Custom Hyprland session for the greeter.
+  hyprland-session = pkgs.writeTextDir "share/wayland-sessions/hyprland.desktop" ''
+    [Desktop Entry]
+    Name=Hyprland
+    Comment=An intelligent dynamic tiling Wayland compositor
+    Exec=${config.programs.hyprland.package}/bin/start-hyprland
+    Type=Application
+    DesktopNames=Hyprland
+    Keywords=tiling;wayland;compositor;
+  '';
+in
+{
+  # ---------------------------------------------------------------------------
+  # Display Manager
+  # ---------------------------------------------------------------------------
+  services.displayManager = {
+    defaultSession = "hyprland";
+
+    sddm = {
+      enable = true;
+
+      # Use KDE6 version for better Wayland support.
+      package = pkgs.kdePackages.sddm;
+
+      # Theme dir is named "<flavor>-<accent>"; catppuccin-sddm defaults to the
+      # mauve accent, so the mocha theme installs as catppuccin-mocha-mauve.
+      theme = "catppuccin-mocha-mauve";
+
+      wayland = {
+        enable = true;
+        compositor = "kwin";  # Can also use weston if kwin doesn't work
+      };
+
+      settings = {
+        General = {
+          DisplayServer = "wayland";
+          GreeterEnvironment = "QT_WAYLAND_SHELL_INTEGRATION=layer-shell";
+          InputMethod = "";  # Can be set to "qtvirtualkeyboard" if needed
+        };
+
+        Theme = {
+          Current = "catppuccin-mocha-mauve";
+          ThemeDir = "/run/current-system/sw/share/sddm/themes";
+          FacesDir = "/var/lib/AccountsService/icons";
+          CursorTheme = "Bibata-Modern-Classic";
+          CursorSize = 24;
+          Font = "JetBrainsMono Nerd Font";
+          EnableAvatars = true;
+          DisableAvatarsThreshold = 7;
+        };
+
+        Wayland = {
+          CompositorCommand = "${pkgs.kdePackages.kwin}/bin/kwin_wayland --no-lockscreen --inputmethod maliit-keyboard";
+          EnableHiDPI = true;
+          SessionDir = "${hyprland-session}/share/wayland-sessions";
+        };
+
+        # Autologin (disabled by default, uncomment to enable)
+        # Autologin = {
+        #   User = "your-username";
+        #   Session = "hyprland";
+        # };
+
+        Users = {
+          DefaultPath = "/run/current-system/sw/bin";
+          # Hide service/build accounts (nixbld1..N, daemons) from the greeter:
+          # they all use the nologin shell, while real users use a login shell.
+          HideShells = "/run/current-system/sw/bin/nologin";
+          HideUsers = "";
+          MaximumUid = 60513;
+          MinimumUid = 1000;
+          RememberLastSession = true;
+          RememberLastUser = true;
+          ReuseSession = false;
+        };
+      };
+    };
+  };
+
+  # ---------------------------------------------------------------------------
+  # Theme & Dependencies
+  # ---------------------------------------------------------------------------
+  environment.systemPackages = with pkgs; [
+    (catppuccin-sddm.override {
+      flavor = "mocha";
+      fontSize = "9";
+      # Nix path (not string) copies wallpaper into Nix store, readable by SDDM/root
+      background = ../wallpapers/nixos-wallpaper.jpg;
+      loginBackground = true;
+    })
+    bibata-cursors
+    libsForQt5.qt5.qtquickcontrols2
+    libsForQt5.qt5.qtgraphicaleffects
+    kdePackages.qtquick3d
+    kdePackages.qtvirtualkeyboard
+  ];
+
+  # ---------------------------------------------------------------------------
+  # Greeter Environment
+  # ---------------------------------------------------------------------------
+  # SDDM's Wayland greeter doesn't read the X11 xkb config, so feed the layout
+  # via XKB_DEFAULT_* env vars on the greeter's service (derived from the
+  # per-host xkb settings). See sddm/sddm#2149, sddm/sddm#1845.
+  systemd.services.display-manager.environment = {
+    XKB_DEFAULT_LAYOUT = config.services.xserver.xkb.layout;
+    XKB_DEFAULT_VARIANT = config.services.xserver.xkb.variant;
+  };
+
+}

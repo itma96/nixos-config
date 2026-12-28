@@ -1,5 +1,5 @@
 # home/shell.nix
-{ pkgs, ... }:
+_:
 
 {
   # Zsh Configuration

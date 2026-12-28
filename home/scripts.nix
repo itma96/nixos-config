@@ -2,7 +2,10 @@
 { pkgs, ... }:
 
 let
-  # writeShellScriptBin creates a derivation with an executable in bin/
+
+  # Screenshot utility: captures full screen or selected area, saves to ~/Pictures/Screenshots
+  # with ISO timestamp, copies to clipboard, and sends desktop notification.
+  # Usage: screenshot {select|full}
   screenshotScript = pkgs.writeShellScriptBin "screenshot" ''
     #!/usr/bin/env bash
     set -euo pipefail
@@ -35,36 +38,70 @@ let
     notify-send "Screenshot Taken" "Saved as <i>$(basename "$FILENAME")</i> and copied to clipboard." -i "$FILENAME"
   '';
 
-  # Combined temperature display for Waybar
-  waybarTempsScript = pkgs.writeShellScriptBin "waybar-temps" ''
+  # Active keyboard-layout indicator for Waybar.
+  # Reads the layout directly from hyprctl, sidestepping waybar's broken
+  # {short} XKB-registry lookup. All keyboards switch together, so the first
+  # "active keymap" line is representative.
+  kbLayoutScript = pkgs.writeShellScriptBin "kb-layout" ''
     #!/usr/bin/env bash
-    
-    # Find CPU temperature from coretemp sensor
-    CPU_TEMP="N/A"
-    for sensor in /sys/class/hwmon/hwmon*/temp*_input; do
-      if [ -f "$sensor" ]; then
-        name_file="$(dirname "$sensor")/name"
-        if [ -f "$name_file" ]; then
-          name=$(cat "$name_file" 2>/dev/null)
-          if [ "$name" = "coretemp" ]; then
-            temp=$(cat "$sensor" 2>/dev/null)
-            if [ -n "$temp" ]; then
-              CPU_TEMP=$((temp / 1000))
-              break
-            fi
-          fi
-        fi
-      fi
-    done
-    
-    # Get GPU temperature
-    GPU_TEMP=$(nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits 2>/dev/null)
-    if [ -z "$GPU_TEMP" ]; then
-      GPU_TEMP="N/A"
-    fi
-    
-    # Format output
-    echo "🌡️ $CPU_TEMP°C | $GPU_TEMP°C"
+    # Maps hyprctl's "active keymap" full name (e.g. "English (UK)") to a
+    # flag + short code. Case is matched on the description; specific regional
+    # variants come before their generic language so e.g. Swiss German -> CH.
+    km=$(hyprctl devices | grep -m1 "active keymap:" | sed 's/.*active keymap:[[:space:]]*//')
+    case "$km" in
+      # --- English variants ---
+      *UK*)             echo "🇬🇧 GB" ;;
+      *Canad*)          echo "🇨🇦 CA" ;;
+      *Australia*)      echo "🇦🇺 AU" ;;
+      *Brazil*)         echo "🇧🇷 BR" ;;
+      *US*)             echo "🇺🇸 US" ;;
+      # --- German / French regional (before the generic language) ---
+      *Switzerland*|*Swiss*) echo "🇨🇭 CH" ;;
+      *Austria*)        echo "🇦🇹 AT" ;;
+      *German*)         echo "🇩🇪 DE" ;;
+      *French*)         echo "🇫🇷 FR" ;;
+      # --- Other European ---
+      *Spanish*)        echo "🇪🇸 ES" ;;
+      *Italian*)        echo "🇮🇹 IT" ;;
+      *Portuguese*)     echo "🇵🇹 PT" ;;
+      *Dutch*)          echo "🇳🇱 NL" ;;
+      *Belgian*)        echo "🇧🇪 BE" ;;
+      *Romanian*)       echo "🇷🇴 RO" ;;
+      *Polish*)         echo "🇵🇱 PL" ;;
+      *Czech*)          echo "🇨🇿 CZ" ;;
+      *Slovak*)         echo "🇸🇰 SK" ;;
+      *Hungarian*)      echo "🇭🇺 HU" ;;
+      *Greek*)          echo "🇬🇷 GR" ;;
+      *Turkish*)        echo "🇹🇷 TR" ;;
+      *Swedish*)        echo "🇸🇪 SE" ;;
+      *Norwegian*)      echo "🇳🇴 NO" ;;
+      *Danish*)         echo "🇩🇰 DK" ;;
+      *Finnish*)        echo "🇫🇮 FI" ;;
+      *Icelandic*)      echo "🇮🇸 IS" ;;
+      *Estonian*)       echo "🇪🇪 EE" ;;
+      *Latvian*)        echo "🇱🇻 LV" ;;
+      *Lithuanian*)     echo "🇱🇹 LT" ;;
+      *Bulgarian*)      echo "🇧🇬 BG" ;;
+      *Croatian*)       echo "🇭🇷 HR" ;;
+      *Serbian*)        echo "🇷🇸 RS" ;;
+      *Slovenian*)      echo "🇸🇮 SI" ;;
+      *Ukrainian*)      echo "🇺🇦 UA" ;;
+      *Russian*)        echo "🇷🇺 RU" ;;
+      # --- Middle East / Asia ---
+      *Hebrew*)         echo "🇮🇱 IL" ;;
+      *Arabic*)         echo "🇸🇦 AR" ;;
+      *Persian*)        echo "🇮🇷 IR" ;;
+      *Japanese*)       echo "🇯🇵 JP" ;;
+      *Korean*)         echo "🇰🇷 KR" ;;
+      *Chinese*)        echo "🇨🇳 CN" ;;
+      *Thai*)           echo "🇹🇭 TH" ;;
+      *Vietnamese*)     echo "🇻🇳 VN" ;;
+      *Indian*|*Hindi*) echo "🇮🇳 IN" ;;
+      # --- Fallbacks ---
+      *English*)        echo "🇬🇧 EN" ;;
+      "")               echo "󰌌 ??" ;;
+      *)                echo "󰌌 $(echo "$km" | cut -c1-2 | tr '[:lower:]' '[:upper:]')" ;;
+    esac
   '';
 
   # Find temperature sensors script
@@ -89,7 +126,7 @@ let
     done
     
     echo
-    echo "--- DRM Card Sensors ---" 
+    echo "--- DRM Card Sensors ---"
     for sensor in /sys/class/drm/card*/device/hwmon/hwmon*/temp*_input; do
       if [ -f "$sensor" ]; then
         temp=$(cat "$sensor" 2>/dev/null)
@@ -97,85 +134,6 @@ let
         echo "$sensor -> GPU: $temp_c°C"
       fi
     done
-    
-    echo
-    echo "--- NVIDIA GPU via nvidia-smi ---"
-    if command -v nvidia-smi >/dev/null 2>&1; then
-      nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits 2>/dev/null | while read temp; do
-        echo "nvidia-smi -> GPU: $temp°C"
-      done
-    else
-      echo "nvidia-smi not available"
-    fi
-    
-    echo
-    echo "--- NVIDIA GPU via nvidia-settings ---"
-    if command -v nvidia-settings >/dev/null 2>&1; then
-      temp=$(nvidia-settings -q [gpu:0]/GPUCoreTemp -t 2>/dev/null)
-      if [ -n "$temp" ]; then
-        echo "nvidia-settings -> GPU: $temp°C"
-      else
-        echo "nvidia-settings query failed"
-      fi
-    else
-      echo "nvidia-settings not available"
-    fi
-    
-    echo
-    echo "--- Check if NVIDIA modules are loaded ---"
-    lsmod | grep nvidia || echo "No nvidia modules loaded"
-  '';
-
-  lametricNotifyScript = pkgs.writeShellScriptBin "lametric-notify" ''
-    #!/usr/bin/env bash
-    set -euo pipefail
-
-    # Source environment variables from ~/.env
-    if [ -f "$HOME/.env" ]; then
-      source "$HOME/.env"
-    fi
-
-    # Check if IP and API key are set
-    if [ -z "''${LAMETRIC_IP:-}" ]; then
-      notify-send -u critical "LaMetric Error" "LAMETRIC_IP is not set in ~/.env"
-      exit 1
-    fi
-    if [ -z "''${LAMETRIC_API_KEY:-}" ]; then
-      notify-send -u critical "LaMetric Error" "LAMETRIC_API_KEY is not set in ~/.env"
-      exit 1
-    fi
-    
-    # --- Script Logic ---
-    MESSAGE="$1"
-    # Default icon - see https://developer.lametric.com/icons for full list
-    ICON="a2867" # Notification icon (same as your working example)
-
-    # JSON payload for the LaMetric API with critical priority (required for dimmed mode)
-    JSON_PAYLOAD=" { \"priority\":\"critical\", \"model\": { \"frames\": [ { \"icon\":\"$ICON\", \"text\":\"$MESSAGE\"} ] } }"
-
-    # Send the notification using curl with timeout and error handling
-    echo "Sending notification to LaMetric at $LAMETRIC_IP..."
-    echo "JSON Payload: $JSON_PAYLOAD"
-    echo
-    echo "DEBUG: You can test manually with:"
-    echo "curl -X POST -u \"dev:$LAMETRIC_API_KEY\" -H \"Content-Type: application/json\" -d '$JSON_PAYLOAD' --connect-timeout 5 --max-time 10 --fail \"http://$LAMETRIC_IP:8080/api/v2/device/notifications\""
-    echo
-    
-    if curl -X POST \
-         -u "dev:$LAMETRIC_API_KEY" \
-         -H "Content-Type: application/json" \
-         -d "$JSON_PAYLOAD" \
-         --connect-timeout 5 \
-         --max-time 10 \
-         --fail \
-         --silent \
-         --show-error \
-         "http://$LAMETRIC_IP:8080/api/v2/device/notifications"; then
-      echo "✓ Notification sent successfully"
-    else
-      echo "✗ Failed to send notification (check network/credentials)"
-      exit 1
-    fi
   '';
 
   # Script to create ~/.env file with user prompts
@@ -183,7 +141,9 @@ let
     #!/usr/bin/env bash
     
     ENV_FILE="$HOME/.env"
-    
+
+    umask 077
+
     echo "Creating environment variables file at $ENV_FILE"
     echo "Press Enter to skip any variable you don't want to set."
     echo
@@ -192,6 +152,7 @@ let
     if [ -f "$ENV_FILE" ]; then
       echo "Backing up existing $ENV_FILE to $ENV_FILE.backup"
       cp "$ENV_FILE" "$ENV_FILE.backup"
+      chmod 600 "$ENV_FILE.backup"
     fi
     
     # Start with header
@@ -201,13 +162,13 @@ let
 # Edit this file to add or modify environment variables
 
 EOF
-    
+
+    chmod 600 "$ENV_FILE"
+
     # Prompt for each variable
     declare -A variables=(
       ["ANTHROPIC_API_KEY"]="Anthropic API key for Claude"
-      ["LAMETRIC_API_KEY"]="LaMetric device API key"  
-      ["LAMETRIC_IP"]="LaMetric device IP address"
-      ["WEATHER_LOCATION"]="Weather location (e.g., London,UK or New York,NY)"
+      ["OPENAI_API_KEY"]="OpenAI API key for GPT models"
     )
     
     for var in "''${!variables[@]}"; do
@@ -228,193 +189,13 @@ EOF
     echo "Run 'source ~/.env' to load them in the current session."
   '';
 
-  lametricMusicScript = pkgs.writeShellScriptBin "lametric-music" ''
-    #!/usr/bin/env bash
-    set -euo pipefail
-
-    # Source environment variables from ~/.env
-    if [ -f "$HOME/.env" ]; then
-      source "$HOME/.env"
-    fi
-
-    # Check if IP and API key are set
-    if [ -z "''${LAMETRIC_IP:-}" ]; then
-      notify-send -u critical "LaMetric Error" "LAMETRIC_IP is not set in ~/.env"
-      exit 1
-    fi
-    if [ -z "''${LAMETRIC_API_KEY:-}" ]; then
-      notify-send -u critical "LaMetric Error" "LAMETRIC_API_KEY is not set in ~/.env"
-      exit 1
-    fi
-
-    COMMAND="''${1:-}"
-    if [ -z "$COMMAND" ]; then
-      echo "Usage: $0 {play|stop|next|prev}"
-      exit 1
-    fi
-
-    # Map commands to LaMetric radio API actions
-    case "$COMMAND" in
-      play)
-        ACTION="radio.play"
-        ;;
-      stop)
-        ACTION="radio.stop"
-        ;;
-      next)
-        ACTION="radio.next"
-        ;;
-      prev)
-        ACTION="radio.prev"
-        ;;
-      *)
-        echo "Invalid command: $COMMAND"
-        echo "Usage: $0 {play|stop|next|prev}"
-        exit 1
-        ;;
-    esac
-
-    # Get radio widget ID from the radio app
-    RESPONSE=$(curl -s -u "dev:$LAMETRIC_API_KEY" \
-      "http://$LAMETRIC_IP:8080/api/v2/device/apps/com.lametric.radio" 2>/dev/null)
-    
-    # Extract widget ID using grep and sed (more reliable than assuming position)
-    WIDGET_ID=$(echo "$RESPONSE" | grep -o '"widgets"[^}]*"[a-f0-9]\{32\}"' | grep -o '[a-f0-9]\{32\}' | head -1)
-
-    if [ -z "$WIDGET_ID" ]; then
-      notify-send -u critical "LaMetric Error" "Could not find radio widget ID. Response: $RESPONSE"
-      exit 1
-    fi
-
-    # JSON payload for the action
-    JSON_PAYLOAD="{\"id\":\"$ACTION\"}"
-
-    # Send the command
-    if curl -X POST \
-         -u "dev:$LAMETRIC_API_KEY" \
-         -H "Content-Type: application/json" \
-         -d "$JSON_PAYLOAD" \
-         --connect-timeout 5 \
-         --max-time 10 \
-         --fail \
-         --silent \
-         --show-error \
-         "http://$LAMETRIC_IP:8080/api/v2/device/apps/com.lametric.radio/widgets/$WIDGET_ID/actions"; then
-      echo "✓ Music command '$COMMAND' sent successfully"
-    else
-      echo "✗ Failed to send music command"
-      exit 1
-    fi
-  '';
-
-  # Service status indicator script
-  serviceStatusScript = pkgs.writeShellScriptBin "waybar-services" ''
-    #!/usr/bin/env bash
-    
-    # Services to monitor
-    declare -A services=(
-      # ["ollama"]="🤖"
-    )
-    
-    active_services=""
-    inactive_count=0
-    
-    for service in "''${!services[@]}"; do
-      if systemctl is-active --quiet "$service" 2>/dev/null; then
-        active_services+="''${services[$service]}"
-      else
-        ((inactive_count++))
-      fi
-    done
-    
-    # Show active services and count of inactive ones
-    if [ $inactive_count -gt 0 ]; then
-      echo "$active_services ⚠️$inactive_count"
-    else
-      echo "$active_services"
-    fi
-  '';
-
-  # Music visualizer script
-  musicVisualizerScript = pkgs.writeShellScriptBin "waybar-music-viz" ''
-    #!/usr/bin/env bash
-    
-    # Check if music is playing
-    if ! playerctl status 2>/dev/null | grep -q "Playing"; then
-      echo ""
-      exit 0
-    fi
-    
-    # Simple ASCII visualizer bars
-    bars=("▁" "▂" "▃" "▄" "▅" "▆" "▇" "█")
-    viz=""
-    
-    # Generate random visualization (in real setup, you'd use audio data)
-    for i in {1..8}; do
-      random_height=$((RANDOM % 8))
-      viz+="''${bars[$random_height]}"
-    done
-    
-    # Get current song info
-    artist=$(playerctl metadata artist 2>/dev/null || echo "Unknown")
-    title=$(playerctl metadata title 2>/dev/null || echo "Unknown")
-    
-    # Format: visualizer + song info
-    echo "♪ $viz $title"
-  '';
-
-  # Weather widget script
-  weatherScript = pkgs.writeShellScriptBin "waybar-weather" ''
-    #!/usr/bin/env bash
-    set -euo pipefail
-    
-    # Source environment variables
-    if [ -f "$HOME/.env" ]; then
-      source "$HOME/.env"
-    fi
-    
-    # Default location (can be overridden in ~/.env)
-    LOCATION="''${WEATHER_LOCATION:-London,UK}"
-    
-    # Weather API endpoint (using wttr.in - no API key needed)
-    WEATHER_URL="https://wttr.in/$LOCATION?format=%t|%C|%p"
-    
-    # Fetch weather data with timeout
-    if ! weather_data=$(curl -s --connect-timeout 5 --max-time 10 "$WEATHER_URL" 2>/dev/null); then
-      echo "🌡️ N/A"
-      exit 0
-    fi
-    
-    # Parse response: temperature|condition|precipitation
-    IFS='|' read -r temp condition precip <<< "$weather_data"
-    
-    # Weather condition icons
-    case "$condition" in
-      *"Clear"*|*"Sunny"*) icon="☀️" ;;
-      *"Partly cloudy"*) icon="⛅" ;;
-      *"Cloudy"*|*"Overcast"*) icon="☁️" ;;
-      *"Rain"*|*"Drizzle"*) icon="🌧️" ;;
-      *"Snow"*) icon="🌨️" ;;
-      *"Thunder"*) icon="⛈️" ;;
-      *"Fog"*|*"Mist"*) icon="🌫️" ;;
-      *) icon="🌤️" ;;
-    esac
-    
-    # Format output
-    if [ "$precip" != "0.0mm" ] && [ -n "$precip" ]; then
-      echo "$icon $temp | Rain: $precip"
-    else
-      echo "$icon $temp"
-    fi
-  '';
-
-  # Random wallpaper rotation script
+  # Random wallpaper rotation script.
   wallpaperRotateScript = pkgs.writeShellScriptBin "wallpaper-rotate" ''
     #!/usr/bin/env bash
     set -euo pipefail
 
-    WALLPAPER_DIR="/home/lrabbets/nixos-config/wallpapers"
-    
+    WALLPAPER_DIR="${../wallpapers}"
+
     # Check if wallpaper directory exists
     if [ ! -d "$WALLPAPER_DIR" ]; then
       echo "Error: Wallpaper directory $WALLPAPER_DIR not found"
@@ -425,7 +206,7 @@ EOF
     WALLPAPERS=()
     while IFS= read -r -d $'\0' file; do
       WALLPAPERS+=("$file")
-    done < <(find "$WALLPAPER_DIR" -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) -print0)
+    done < <(${pkgs.findutils}/bin/find "$WALLPAPER_DIR" -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) -print0)
 
     # Check if any wallpapers found
     if [ ''${#WALLPAPERS[@]} -eq 0 ]; then
@@ -439,66 +220,17 @@ EOF
 
     echo "Setting wallpaper to: $(basename "$SELECTED_WALLPAPER")"
 
-    # Set wallpaper using swww
-    if command -v swww >/dev/null 2>&1; then
-      swww img "$SELECTED_WALLPAPER" --transition-type grow --transition-pos center --transition-duration 2
-    else
-      echo "Error: swww not found"
-      exit 1
-    fi
+    # Set wallpaper using awww
+    ${pkgs.awww}/bin/awww img "$SELECTED_WALLPAPER" --transition-type grow --transition-pos center --transition-duration 2
   '';
 
 
-  # VPN quick connect/disconnect script
-  vpnScript = pkgs.writeShellScriptBin "vpn" ''
-    #!/usr/bin/env bash
-    
-    case "$1" in
-      connect)
-        echo "Connecting to Belgium VPN..."
-        nmcli --ask connection up "be-bru.prod.surfshark.comsurfshark_openvpn_udp"
-        ;;
-      disconnect)
-        echo "Disconnecting from VPN..."
-        nmcli connection down "be-bru.prod.surfshark.comsurfshark_openvpn_udp"
-        echo "✓ Disconnected from VPN"
-        ;;
-      status)
-        active_vpn=$(nmcli connection show --active | grep "be-bru.prod.surfshark.comsurfshark_openvpn_udp" | awk '{print $1}' | head -1)
-        if [ -n "$active_vpn" ]; then
-          echo "✓ Connected to Belgium"
-        else
-          echo "✗ Disconnected"
-        fi
-        ;;
-      *)
-        echo "Usage: vpn {connect|disconnect|status}"
-        echo "Examples:"
-        echo "  vpn connect     # Connect to Belgium server"
-        echo "  vpn disconnect  # Disconnect from VPN"
-        echo "  vpn status      # Show connection status"
-        ;;
-    esac
-  '';
-
-  # Waybar VPN status widget script
-  waybarVpnScript = pkgs.writeShellScriptBin "waybar-vpn" ''
-    #!/usr/bin/env bash
-    
-    # Check if VPN is connected
-    if nmcli connection show --active | grep -q "be-bru.prod.surfshark.comsurfshark_openvpn_udp"; then
-      echo "🛡️ BE"
-    else
-      echo "🔓"
-    fi
-  '';
-
-  # Development environment initialization script
+  # Development environment initialization script.
   devInitScript = pkgs.writeShellScriptBin "dev-init" ''
     #!/usr/bin/env bash
     set -euo pipefail
 
-    TEMPLATE_DIR="/home/lrabbets/nixos-config/dev-templates"
+    TEMPLATE_DIR="${../dev-templates}"
     
     # Show usage if no arguments
     if [ $# -eq 0 ]; then
@@ -555,6 +287,7 @@ EOF
     # Copy template files
     echo "📋 Copying template '$TEMPLATE'..."
     cp "$TEMPLATE_PATH/flake.nix" .
+    chmod u+w flake.nix
 
     # Create .envrc for direnv
     echo "📝 Creating .envrc..."
@@ -582,16 +315,9 @@ in
   home.packages = [
     screenshotScript
     findTempSensors
-    waybarTempsScript
-    lametricNotifyScript
+    kbLayoutScript
     createEnvScript
-    lametricMusicScript
     wallpaperRotateScript
-    serviceStatusScript
-    musicVisualizerScript
-    weatherScript
-    waybarVpnScript
-    vpnScript
     devInitScript
   ];
 }

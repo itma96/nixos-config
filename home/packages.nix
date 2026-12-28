@@ -1,21 +1,24 @@
-{pkgs, pkgs-unstable, ...}:
+# osConfig is the NixOS system config, passed to home modules by home-manager
+# when it runs as a NixOS module. host.* is declared in modules/host.nix.
+{pkgs, pkgs-unstable, lib, osConfig, ...}:
 
 {
-  home.packages = 
+  home.packages =
     # Core System Utilities (Stable)
     (with pkgs; [
       libnotify          # Desktop notifications
       pwvucontrol        # PipeWire volume control
       btop               # System monitor
       lm_sensors         # Hardware sensors
-      nvtopPackages.nvidia # GPU monitoring for btop
     ]) ++
+    (with pkgs; [ nvtopPackages.${osConfig.host.gpu} ]) ++   # GPU monitor matching host.gpu
 
     # File Manager (Stable)
     (with pkgs; [
-      xfce.thunar              # GUI file manager with drag-and-drop
-      xfce.thunar-volman       # Automatic device management
-      xfce.thunar-archive-plugin  # Archive file support
+      thunar                 # GUI file manager with drag-and-drop
+      thunar-volman          # Automatic device management
+      thunar-archive-plugin  # Archive file support
+      gnome-text-editor      # Simple GUI text editor
     ]) ++
     
     # CLI Tools (Stable) - themed with Catppuccin
@@ -24,7 +27,41 @@
       bat                # Modern 'cat' with syntax highlighting
       fzf                # Fuzzy finder
       zoxide             # Smart 'cd' command
+      ripgrep            # Fast grep replacement (rg)
+      fd                 # Fast find replacement
+      jq                 # JSON processor
+      yq                 # YAML processor
+      htop               # Interactive process viewer
+      tree               # Directory tree visualization
+      ncdu               # Disk usage analyzer (interactive)
+      tldr               # Simplified man pages
+      hyperfine          # CLI benchmarking tool
       gh                 # GitHub CLI
+    ]) ++
+
+    # File Management (Stable)
+    (with pkgs; [
+      unzip              # ZIP archive extraction
+      p7zip              # 7-Zip archive support
+      rsync              # Efficient file sync
+    ]) ++
+
+    # Networking & Debugging (Stable)
+    (with pkgs; [
+      curl               # HTTP client
+      httpie             # Modern HTTP client with better UX
+      dnsutils           # DNS tools (dig, nslookup)
+      nmap               # Network scanner
+      tcpdump            # Packet capture
+      mtr                # Network diagnostics (traceroute + ping)
+    ]) ++
+
+    # Wayland Utilities (Stable)
+    (with pkgs; [
+      wev                # Wayland event viewer (debug keybindings)
+      wlr-randr          # Display configuration for wlroots
+      wdisplays          # GUI for display configuration
+      awww               # Animated wallpaper daemon (controlled via CLI)
     ]) ++
     
     # Fonts and Themes (Stable)
@@ -35,15 +72,27 @@
       qt6Packages.qtstyleplugin-kvantum # Qt6 theme engine
     ]) ++
     
-    
-    # Essential Development Tools (Unstable - Latest Features)
-    (with pkgs-unstable; [
-      claude-code        # AI coding assistant
+    # Development Tools (Unstable) - only when host.development is enabled
+    (with pkgs-unstable; lib.optionals osConfig.host.development [
+      # AI coding assistants
+      claude-code        # Anthropic Claude CLI
+      codex              # OpenAI Codex CLI
+
+      # Languages & runtimes
       python3            # Python interpreter
       uv                 # Python tool runner (pipx alternative)
       nodejs             # JavaScript runtime
+      go                 # Go compiler
+      rustup             # Rust toolchain manager (rustc, cargo)
+      jdk                # Java Development Kit
+
+      # C/C++ toolchain
+      gcc                # GNU C/C++ compiler
+      gnumake            # Build automation
+      cmake              # Cross-platform build system
+      pkg-config         # Library discovery helper
     ]) ++
-    
+
     # Media and Screenshot Tools (Unstable)
     (with pkgs-unstable; [
       grim               # Wayland screenshot tool
@@ -51,11 +100,10 @@
       wl-clipboard       # Wayland clipboard
       cliphist           # Clipboard history manager
       loupe              # Image viewer
-      cider              # Apple Music client
     ]) ++
     
-    # Gaming (Unstable - Latest Compatibility)
-    (with pkgs-unstable; [
+    # Gaming (Unstable) - only when host.gaming is enabled
+    (with pkgs-unstable; lib.optionals osConfig.host.gaming [
       steam              # Gaming platform
       protonup-qt        # Proton version manager
       gamemode           # Game performance optimization
@@ -63,12 +111,11 @@
       vulkan-tools       # Graphics debugging tools
       prismlauncher      # Minecraft launcher (maintained alternative)
       wowup-cf           # World of Warcraft addon manager (CurseForge)
-      r2modman           # Thunderstore mod manager (Risk of Rain 2, Lethal Company, etc.)
     ]) ++
     
     # Productivity Applications (Unstable)
     (with pkgs-unstable; [
-      obsidian           # Note-taking and knowledge management
+      obsidian
     ]) ++
     
     # Communication (Unstable)
@@ -76,14 +123,11 @@
       discord            # Voice and text chat
     ]) ++
     
-    # Audio Production Tools (Mixed)
+    # Audio Tools (Mixed)
     (with pkgs; [
-      audacity           # Free audio editor
-      sox                # Sound processing library
       alsa-utils         # ALSA utilities (PipeWire compatible)
     ]) ++
     (with pkgs-unstable; [
-      reaper             # Professional DAW
       ffmpeg-full        # Comprehensive media conversion
       vlc                # Media player with codec support
     ]);

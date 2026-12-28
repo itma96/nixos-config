@@ -1,5 +1,5 @@
 # home/wlogout.nix
-{lib, pkgs, pkgs-unstable, theme, ...}:
+{ lib, theme, ... }:
 
 {
   programs.wlogout = {

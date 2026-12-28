@@ -1,5 +1,5 @@
 # home/waybar.nix
-{pkgs, pkgs-unstable, theme, ...}:
+{ pkgs-unstable, ... }:
 {
   programs.waybar = {
     enable = true;
@@ -11,9 +11,9 @@
         height = 36;
         spacing = 4;
         reload_style_on_change = true;
-        modules-left = [ "hyprland/workspaces" "mpris" "custom/music-viz" ];
+        modules-left = [ "hyprland/workspaces" "mpris" ];
         modules-center = [ "hyprland/window" ];
-        modules-right = [ "custom/services" "custom/vpn" "pulseaudio" "network" "cpu" "memory" "custom/temps" "clock" "tray" ];
+        modules-right = [ "backlight" "pulseaudio" "network" "cpu" "memory" "temperature" "battery" "custom/keyboard-layout" "clock" "tray" "custom/power" ];
 
         "hyprland/workspaces" = {
           "format" = "{id}";
@@ -33,31 +33,39 @@
         };
 
         "mpris" = {
-          "format" = "{player_icon}";
-          "format-paused" = "";
-          "format-stopped" = "";
-          "player-icons" = {
-            "default" = "";
-            "mpv" = "🎵";
-          };
-          "on-click" = "playerctl play-pause";
+          "format" = "󰎆 {title} — {artist}";
+          "format-paused" = "󰏤 {title} — {artist}";
+          "format-stopped" = "";          # hide when nothing is loaded
+          "max-length" = 40;
+          "on-click" = "playerctl play-pause";   # click to toggle play/pause
+          "on-scroll-up" = "playerctl next";
+          "on-scroll-down" = "playerctl previous";
           "tooltip-format" = "{player}: {title} - {artist}";
         };
 
         "pulseaudio" = {
           "format" = "{icon} {volume}%";
-          "format-muted" = " Muted";
+          "format-muted" = "󰖁 Muted";
           "format-icons" = {
-            "default" = [ "" "" "" ];
+            "default" = [ "󰕿" "󰖀" "󰕾" ];
           };
           "on-click" = "pwvucontrol";
         };
 
+        "backlight" = {
+          "format" = "{icon} {percent}%";
+          "format-icons" = [ "󰃞" "󰃟" "󰃠" ];
+          "on-scroll-up" = "brightnessctl set +5%";
+          "on-scroll-down" = "brightnessctl set 5%-";
+          "tooltip" = false;
+        };
+
         "network" = {
-          "format-wifi" = " ";
+          "format-wifi" = "󰖩 {signalStrength}%";
           "format-ethernet" = "󰈀";
           "format-disconnected" = "󰌙";
           "tooltip-format" = "{ifname}: {essid} via {gwaddr}";
+          "on-click" = "nm-connection-editor";  # open the NetworkManager GUI
         };
 
         "cpu" = {
@@ -74,44 +82,46 @@
           "on-click" = "kitty -e bash -c 'free -h; read'";
         };
 
-        "custom/temps" = {
-          "exec" = "waybar-temps";
-          "format" = "{}";
+        # Native temperature module (replaces the old waybar-temps script).
+        # hwmon-path-abs pins the coretemp sensor by its stable platform path;
+        # bare hwmonN indices shuffle between boots. `find-temp-sensors` helps
+        # locate the equivalent path on other hardware.
+        "temperature" = {
+          "hwmon-path-abs" = "/sys/devices/platform/coretemp.0/hwmon";
+          "input-filename" = "temp1_input";
           "interval" = 10;
-          "tooltip" = true;
-          "tooltip-format" = "CPU and GPU Temperatures";
+          "critical-threshold" = 85;
+          "format" = "󰔏 {temperatureC}°C";
+          "format-critical" = "󰸁 {temperatureC}°C";
           "on-click" = "kitty -e bash -c 'sensors; read'";
         };
 
-        "custom/services" = {
-          "exec" = "waybar-services";
-          "format" = "{}";
+        "battery" = {
+          "states" = {
+            "warning" = 30;
+            "critical" = 15;
+          };
+          "format" = "{icon} {capacity}%";
+          "format-charging" = "󰂄 {capacity}%";
+          "format-plugged" = "󰚥 {capacity}%";
+          "format-full" = "󰁹 {capacity}%";
+          "format-icons" = [ "󰂎" "󰁺" "󰁻" "󰁼" "󰁽" "󰁾" "󰁿" "󰂀" "󰂁" "󰂂" "󰁹" ];
+          "tooltip-format" = "{capacity}% — {timeTo}\n{power}W";
+        };
+
+        "custom/keyboard-layout" = {
+          # hyprland/language can't resolve {short} on NixOS (empty "..." label)
+          # and can't show a flag, so compute the label ourselves. on-click
+          # cycles the layout and signals waybar to refresh instantly; interval
+          # is just a safety-net resync.
+          "exec" = "kb-layout";
           "interval" = 30;
-          "tooltip" = true;
-          "tooltip-format" = "Service Status (🤖=Ollama)";
-          "on-click" = "kitty -e bash -c 'systemctl --no-pager status ollama; read'";
-        };
-
-
-        "custom/music-viz" = {
-          "exec" = "waybar-music-viz";
+          "signal" = 8;
           "format" = "{}";
-          "interval" = 1;
+          "on-click" = "hyprctl switchxkblayout all next && pkill -RTMIN+8 waybar";
           "tooltip" = false;
-          "on-click" = "playerctl play-pause";
-          "on-scroll-up" = "playerctl next";
-          "on-scroll-down" = "playerctl previous";
         };
 
-        "custom/vpn" = {
-          "exec" = "waybar-vpn";
-          "format" = "{}";
-          "interval" = 5;
-          "tooltip" = true;
-          "tooltip-format" = "VPN Status - Click to toggle";
-          "on-click" = "kitty -e bash -c 'if nmcli connection show --active | grep -q be-bru.prod.surfshark.comsurfshark_openvpn_udp; then vpn disconnect; else vpn connect; fi; read'";
-        };
-        
         "clock" = {
           "format" = " {:%H:%M}";
           "tooltip-format" = "<big>{:%A, %d %B %Y}</big>\n<tt><small>{calendar}</small></tt>";
@@ -133,6 +143,12 @@
         "tray" = {
           "icon-size" = 16;
           "spacing" = 10;
+        };
+
+        "custom/power" = {
+          "format" = "󰐥";
+          "tooltip" = false;
+          "on-click" = "wlogout";   # opens the graphical power menu (also SUPER+X)
         };
 
       };
@@ -174,9 +190,9 @@
         border-radius: 4px;
       }
 
-      #cpu, #memory, #custom-temps, #pulseaudio, 
-      #network, #clock, #mpris, #custom-services,
-      #custom-music-viz, #custom-vpn {
+      #cpu, #memory, #temperature, #pulseaudio,
+      #network, #clock, #mpris, #custom-keyboard-layout,
+      #backlight, #battery, #custom-power {
         padding: 4px 10px;
         margin: 4px 3px;
         background: @surface0;
@@ -184,7 +200,27 @@
         border-radius: 4px;
       }
 
-      #custom-temps.critical {
+      #battery.charging {
+        color: @green;
+      }
+      #battery.warning:not(.charging) {
+        color: @yellow;
+      }
+      #battery.critical:not(.charging) {
+        background: @red;
+        color: @base;
+        animation: temp-warning 1s ease-in-out infinite alternate;
+      }
+
+      #custom-power {
+        color: @red;
+      }
+      #custom-power:hover {
+        background: @red;
+        color: @base;
+      }
+
+      #temperature.critical {
         background: @red;
         color: @base;
         animation: temp-warning 1s ease-in-out infinite alternate;

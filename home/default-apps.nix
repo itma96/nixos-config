@@ -1,4 +1,4 @@
-{ pkgs, ...}:
+_:
 
 {
   # XDG MIME associations control which apps open file types system-wide

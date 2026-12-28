@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  flake-check:
+    name: Evaluate flake
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Check flake
+        # Evaluates every output, including the full NixOS system
+        # (module errors, missing options, type errors), and builds the
+        # lint checks (statix, deadnix) -- the system itself is not built.
+        run: nix flake check
+
+      - name: Dry-run system builds
+        # Dry run only: it instantiates each system closure without
+        # downloading or building it -- a full `nix build` of a toplevel
+        # would need more disk than a stock runner has.
+        run: |
+          for dir in hosts/*/; do
+            host=$(basename "$dir")
+            echo "::group::dry-run $host"
+            nix build --dry-run ".#nixosConfigurations.$host.config.system.build.toplevel"
+            echo "::endgroup::"
+          done

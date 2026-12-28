@@ -12,35 +12,23 @@
       in {
         devShells.default = pkgs.mkShell {
           buildInputs = with pkgs; [
-            nodejs_22     # Latest LTS Node.js
-            nodePackages.npm
-            nodePackages.yarn
-            nodePackages.pnpm
-            
-            # TypeScript ecosystem
-            nodePackages.typescript
-            nodePackages.ts-node
-            nodePackages."@types/node"
-            
-            # Development tools
-            nodePackages.nodemon
-            nodePackages.eslint
-            nodePackages.prettier
-            nodePackages.vite
-            
-            # Testing
-            nodePackages.jest
-            
-            # Build tools
-            nodePackages.webpack
-            nodePackages.webpack-cli
+            nodejs_24     # LTS; includes npm
+            yarn
+            pnpm
+
+            # Editor and CLI tooling. Project dependencies (vite, jest,
+            # @types/node, ...) belong in package.json.
+            typescript
+            nodemon
+            eslint
+            prettier
           ];
           
           shellHook = ''
             echo "⚡ Node.js environment loaded"
             echo "Node: $(node --version)"
             echo "NPM: $(npm --version)"
-            echo "Available: TypeScript, Vite, ESLint, Prettier, Jest"
+            echo "Available: TypeScript, ESLint, Prettier, nodemon"
             export PROJECT_ROOT=$PWD
             
             # Set npm cache to local directory

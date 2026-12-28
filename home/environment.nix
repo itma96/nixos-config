@@ -1,22 +1,19 @@
 # environment.nix - User environment variables and shell configuration
-{ ... }:
+_:
 {
   # Set session variables for user applications
   home.sessionVariables = {
-    # Wayland compatibility (moved from system environment.nix for user context)
+    # Wayland compatibility
     MOZ_ENABLE_WAYLAND = "1";       # Firefox uses Wayland
     NIXOS_OZONE_WL = "1";           # Chromium/Electron use Wayland
 
-    # Dark mode theming
+    # Dark mode theming. GTK/Qt dark mode is configured declaratively in
+    # home/theme.nix -- do not set GTK_THEME/QT_STYLE_OVERRIDE here, they
+    # override the Catppuccin/kvantum theming.
     BRAVE_FLAGS = "--enable-features=WebUIDarkMode --force-dark-mode";
-    GTK_THEME = "Adwaita:dark";
-    # QT_STYLE_OVERRIDE managed by catppuccin Qt theming
 
     # UV Python configuration for NixOS compatibility
     UV_PYTHON_PREFERENCE = "only-system";
-
-    # 1Password SSH agent configuration
-    SSH_AUTH_SOCK = "~/.1password/agent.sock";
   };
 
   # Shell initialization for environment variables
