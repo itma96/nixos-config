@@ -185,8 +185,7 @@ in
       ];
 
       # Ignore apps' requests to open maximized, so new windows tile next to the
-      # existing ones instead of covering them (kitty remembers and restores a
-      # maximized state). Super+F still toggles fullscreen.
+      # existing ones instead of covering them. Super+F still toggles fullscreen.
       window_rule = [
         {
           name = "suppress-maximize-events";
