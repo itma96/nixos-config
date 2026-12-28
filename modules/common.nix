@@ -327,6 +327,9 @@ in
         enable = true;
         flavor = "mocha";
         delta.enable = false;
+        # Not used here, and the theme module still sets an input-method option
+        # that Home Manager 26.11 removed.
+        fcitx5.enable = false;
       };
       programs.delta.enable = true;  # Git diff viewer with catppuccin theme
       home.stateVersion = config.host.stateVersion;
