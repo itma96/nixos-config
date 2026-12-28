@@ -184,6 +184,16 @@ in
         { leaf = "workspaces"; enabled = true; speed = 6; bezier = "default"; }
       ];
 
+      # Ignore apps' requests to open maximized, so new windows tile next to the
+      # existing ones instead of covering them. Super+F still toggles fullscreen.
+      window_rule = [
+        {
+          name = "suppress-maximize-events";
+          match.class = ".*";
+          suppress_event = "maximize";
+        }
+      ];
+
       bind =
         map (mkBind { }) binds
         ++ map (mkBind { locked = true; repeating = true; }) repeatingMediaBinds
