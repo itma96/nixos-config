@@ -71,6 +71,10 @@
           path = ./dev-templates/nodejs;
           description = "Node.js/TypeScript environment (nodejs, typescript, eslint, prettier, yarn, pnpm)";
         };
+        go = {
+          path = ./dev-templates/go;
+          description = "Go environment (go, gopls, delve, golangci-lint)";
+        };
       };
 
       nixosConfigurations = {

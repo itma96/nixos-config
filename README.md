@@ -96,7 +96,7 @@ This flake is structured as a **multi-host** configuration: shared logic lives i
 │   └── environment.nix / default-apps.nix
 │
 ├── dev-templates/               # 🚀 Project-specific development environments
-│   ├── python-ml/  python-web/  nodejs/
+│   ├── python-ml/  python-web/  nodejs/  go/
 │
 ├── theme/theme.nix              # 🎨 Fallback colours for non-Catppuccin apps
 └── wallpapers/                  # 🖼️ Wallpapers (also feeds the SDDM background)
@@ -186,6 +186,7 @@ Pre-configured environments live in [`dev-templates/`](./dev-templates):
 | **python-ml** | Machine Learning | numpy, pandas, scikit-learn, matplotlib, jupyter, opencv |
 | **python-web** | Web Development | flask, django, fastapi, sqlalchemy, postgresql, redis |
 | **nodejs** | JavaScript/TypeScript | nodejs, typescript, eslint, prettier, yarn, pnpm |
+| **go** | Go | go, gopls, delve, golangci-lint |
 
 ### The `dev-init` Workflow
 
