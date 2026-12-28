@@ -69,7 +69,7 @@
         };
         nodejs = {
           path = ./dev-templates/nodejs;
-          description = "Node.js/TypeScript environment (nodejs, typescript, vite, eslint, prettier)";
+          description = "Node.js/TypeScript environment (nodejs, typescript, eslint, prettier, yarn, pnpm)";
         };
       };
 
