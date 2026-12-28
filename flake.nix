@@ -5,11 +5,11 @@
     # -------------------------------------------------------------------------
     # Core
     # -------------------------------------------------------------------------
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -38,7 +38,7 @@
     in
     {
       # `nix fmt` formats the tree with the official RFC 166 formatter.
-      formatter.${system} = pkgs.nixfmt-rfc-style;
+      formatter.${system} = pkgs.nixfmt;
 
       # Lint checks, run by `nix flake check` (and CI): statix for Nix
       # anti-patterns, deadnix for dead/unused code.

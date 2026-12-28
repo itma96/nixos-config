@@ -8,7 +8,7 @@ This repository is the living blueprint of my desktops, crafted with [NixOS](htt
 
 <div align="center">
 
-[![NixOS](https://img.shields.io/badge/NixOS-26.05-blue?logo=nixos&style=for-the-badge)](https://nixos.org/)
+[![NixOS](https://img.shields.io/badge/NixOS-26.11-blue?logo=nixos&style=for-the-badge)](https://nixos.org/)
 [![Hyprland](https://img.shields.io/badge/Hyprland-Window%20Manager-8c8cff?logo=linux&style=for-the-badge)](https://hyprland.org/)
 [![Flakes](https://img.shields.io/badge/Nix-Flakes-blueviolet?logo=nixos&style=for-the-badge)](https://nixos.wiki/wiki/Flakes)
 [![Home Manager](https://img.shields.io/badge/Home%20Manager-Enabled-brightgreen?logo=nixos&style=for-the-badge)](https://github.com/nix-community/home-manager)
@@ -46,7 +46,7 @@ This NixOS configuration brings together carefully chosen tools to create a seam
 
 | Category          | Component                                                                                              |
 | ----------------- | ------------------------------------------------------------------------------------------------------ |
-| **Core System**   | **OS:** [NixOS](https://nixos.org/) 26.05 │ **WM:** [Hyprland](./home/hyprland.nix)
+| **Core System**   | **OS:** [NixOS](https://nixos.org/) 26.11 │ **WM:** [Hyprland](./home/hyprland.nix)
 | **Login**         | **Display Manager:** [SDDM](./modules/sddm.nix) (Wayland/kwin greeter, Catppuccin Mocha) |
 | **Visuals**       | **Bar:** [Waybar](./home/waybar.nix) │ **Lock Screen:** [Hyprlock](./home/hyprlock.nix) │ **Wallpaper:** [awww](./home/service.nix) (animated) |
 | **Terminal & Shell** | **Terminal:** [Kitty](./home/kitty.nix) │ **Shell:** [Zsh](./home/shell.nix) + [Oh My Zsh](https://ohmyz.sh/) │ **Prompt:** [Starship](https://starship.rs/) |
@@ -229,7 +229,7 @@ dev-init my-template
 All configuration files include comprehensive inline documentation to help you understand NixOS-specific patterns and quirks.
 
 ### Core System Files
-- **[`flake.nix`](./flake.nix)** — inputs (nixpkgs 26.05, nixpkgs-unstable, home-manager, catppuccin) and the `nixosConfigurations` for each host
+- **[`flake.nix`](./flake.nix)** — inputs (nixpkgs 26.11, nixpkgs-unstable, home-manager, catppuccin) and the `nixosConfigurations` for each host
 - **[`modules/common.nix`](./modules/common.nix)** — the shared system base: Nix settings, networking, PipeWire, Hyprland, portals, graphics, fonts, virtualisation, and the Home Manager block
 - **[`modules/host.nix`](./modules/host.nix)** / **[`modules/user.nix`](./modules/user.nix)** — the option schemas described above
 - **[`modules/sddm.nix`](./modules/sddm.nix)** — SDDM display manager with the Catppuccin Mocha greeter
@@ -276,7 +276,7 @@ This ensures perfect colour consistency across the entire desktop using the offi
 
 This configuration uses a **three-tier** approach that balances stability, flexibility, and performance.
 
-#### Tier 1: Essential System Packages (Stable, 26.05)
+#### Tier 1: Essential System Packages (Stable, 26.11)
 **Location:** [`modules/common.nix`](./modules/common.nix) and [`home/packages.nix`](./home/packages.nix)
 Core desktop functionality and utilities pulled from the stable channel for reliability (file manager, CLI tools, fonts, system services).
 
@@ -291,7 +291,7 @@ Isolated, reproducible per-project dependencies (numpy, pandas, node, etc.).
 ### Channel Strategy
 
 The flake defines two package sources:
-- **`pkgs`** — stable packages from **NixOS 26.05** (system reliability)
+- **`pkgs`** — stable packages from **NixOS 26.11** (system reliability)
 - **`pkgs-unstable`** — latest packages from nixos-unstable (features & security), threaded into Home Manager via `extraSpecialArgs`
 
 ### Adding Packages
