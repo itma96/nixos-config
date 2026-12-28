@@ -3,6 +3,7 @@
 {
   programs.vscode = {
     enable = true;
+    package = pkgs-unstable.vscode;
 
     # VSCode profiles separate settings/extensions per workflow
     profiles.default.userSettings = {
