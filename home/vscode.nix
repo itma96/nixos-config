@@ -6,6 +6,7 @@
     package = pkgs-unstable.vscode;
 
     # VSCode profiles separate settings/extensions per workflow
+    profiles.default.mutableUserSettings = true;
     profiles.default.userSettings = {
         "terminal.integrated.fontFamily" = "JetBrainsMono Nerd Font";
         
