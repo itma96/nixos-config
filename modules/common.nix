@@ -316,7 +316,6 @@ in
         # Shell, Git, and user scripts.
         ../home/shell.nix
         ../home/git.nix
-        ../home/cli-tools.nix
         ../home/scripts.nix
         ../home/direnv.nix
       ]

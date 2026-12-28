@@ -169,7 +169,6 @@ EOF
     declare -A variables=(
       ["ANTHROPIC_API_KEY"]="Anthropic API key for Claude"
       ["OPENAI_API_KEY"]="OpenAI API key for GPT models"
-      ["WEATHER_LOCATION"]="Default location for weather widget (e.g., London,UK)"
     )
     
     for var in "''${!variables[@]}"; do
@@ -188,51 +187,6 @@ EOF
     echo "Environment file created at $ENV_FILE"
     echo "Variables will be available in new shell sessions."
     echo "Run 'source ~/.env' to load them in the current session."
-  '';
-
-  # Weather widget script
-  weatherScript = pkgs.writeShellScriptBin "waybar-weather" ''
-    #!/usr/bin/env bash
-    set -euo pipefail
-    
-    # Source environment variables
-    if [ -f "$HOME/.env" ]; then
-      source "$HOME/.env"
-    fi
-    
-    # Default location (can be overridden in ~/.env)
-    LOCATION="''${WEATHER_LOCATION:-London,UK}"
-    
-    # Weather API endpoint (using wttr.in - no API key needed)
-    WEATHER_URL="https://wttr.in/$LOCATION?format=%t|%C|%p"
-    
-    # Fetch weather data with timeout
-    if ! weather_data=$(curl -s --connect-timeout 5 --max-time 10 "$WEATHER_URL" 2>/dev/null); then
-      echo "🌡️ N/A"
-      exit 0
-    fi
-    
-    # Parse response: temperature|condition|precipitation
-    IFS='|' read -r temp condition precip <<< "$weather_data"
-    
-    # Weather condition icons
-    case "$condition" in
-      *"Clear"*|*"Sunny"*) icon="☀️" ;;
-      *"Partly cloudy"*) icon="⛅" ;;
-      *"Cloudy"*|*"Overcast"*) icon="☁️" ;;
-      *"Rain"*|*"Drizzle"*) icon="🌧️" ;;
-      *"Snow"*) icon="🌨️" ;;
-      *"Thunder"*) icon="⛈️" ;;
-      *"Fog"*|*"Mist"*) icon="🌫️" ;;
-      *) icon="🌤️" ;;
-    esac
-    
-    # Format output
-    if [ "$precip" != "0.0mm" ] && [ -n "$precip" ]; then
-      echo "$icon $temp | Rain: $precip"
-    else
-      echo "$icon $temp"
-    fi
   '';
 
   # Random wallpaper rotation script.
@@ -364,7 +318,6 @@ in
     kbLayoutScript
     createEnvScript
     wallpaperRotateScript
-    weatherScript
     devInitScript
   ];
 }
