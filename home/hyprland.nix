@@ -102,6 +102,7 @@ let
     "waybar"
     "pypr"  # pyprland daemon
     "nm-applet --indicator"  # NetworkManager tray applet (wifi picker)
+    "blueman-applet"  # Bluetooth tray applet
     "awww-daemon"  # Start awww wallpaper daemon
     "wallpaper-rotate"  # Set random wallpaper at startup
     "wl-paste --type text --watch cliphist store"  # Start clipboard history daemon
