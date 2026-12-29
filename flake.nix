@@ -21,7 +21,7 @@
     # -------------------------------------------------------------------------
     # Host-specific
     # -------------------------------------------------------------------------
-    # thiccpad:
+    # thiccpad, thinpad:
     herdr.url = "github:ogulcancelik/herdr";
     herdr.inputs.nixpkgs.follows = "nixpkgs-unstable";
   };
@@ -80,6 +80,18 @@
           specialArgs = { inherit inputs pkgs-unstable theme catppuccin; };
           modules = [
             ./hosts/thiccpad/configuration.nix
+            home-manager.nixosModules.home-manager
+            catppuccin.nixosModules.catppuccin
+            inputs.nix-snapd.nixosModules.default
+          ];
+        };
+
+        # --- Lenovo ThinkPad T450s (UEFI) ---
+        thinpad = nixpkgs.lib.nixosSystem {
+          inherit system;
+          specialArgs = { inherit inputs pkgs-unstable theme catppuccin; };
+          modules = [
+            ./hosts/thinpad/configuration.nix
             home-manager.nixosModules.home-manager
             catppuccin.nixosModules.catppuccin
             inputs.nix-snapd.nixosModules.default
