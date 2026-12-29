@@ -76,6 +76,7 @@ This flake is structured as a **multi-host** configuration: shared logic lives i
 │   └── flatpak.nix              # 📦 Flatpak support
 │
 ├── hosts/                       # 💻 Per-machine configuration
+│   ├── thinpad/                 #     Lenovo ThinkPad T450s (UEFI, systemd-boot, Intel); same files as thiccpad
 │   └── thiccpad/                #     Lenovo ThinkPad X230 (coreboot+SeaBIOS, GRUB legacy, Intel)
 │       ├── configuration.nix    #     Machine-unique: bootloader, TLP/thermald, firewall
 │       ├── host.nix             #     Concrete host.* values (intel, dev profile, gb,us layout)
