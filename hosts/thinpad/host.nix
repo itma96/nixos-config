@@ -5,8 +5,8 @@
   host = {
     hostname = "thinpad";
     timezone = "Europe/Bucharest";  
-    keyboardLayout = "gb,us";
-    consoleKeyMap = "uk";       # TTY
+    keyboardLayout = "us";
+    consoleKeyMap = "us";       # TTY
     locale = "en_US.UTF-8";    
     gpu = "intel";              # Intel HD 5500 (Broadwell) -> i965 VAAPI
     development = true;
