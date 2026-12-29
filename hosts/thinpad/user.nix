@@ -4,7 +4,7 @@
 {
   user = {
     username = "andrei";
-    fullName = "itma96";                        # also git user.name
+    fullName = "Andrei Ionescu-Tautu";          # also git user.name
     email = "andrei.ionescu.tautu@gmail.com";   # also git user.email
   };
 }
