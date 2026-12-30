@@ -148,6 +148,7 @@
         "tray" = {
           "icon-size" = 16;
           "spacing" = 10;
+          "ignore-list" = [ "nm-applet" ];  # custom/network-menu replaces it
         };
 
         "custom/power" = {
