@@ -129,7 +129,7 @@
         };
 
         "clock" = {
-          "format" = " {:%H:%M}";
+          "format" = "{:%I:%M %p}";
           "tooltip-format" = "<big>{:%A, %d %B %Y}</big>\n<tt><small>{calendar}</small></tt>";
           "calendar" = {
             "mode" = "year";
@@ -225,6 +225,7 @@
 
       #custom-power {
         color: @red;
+        padding: 4px 11px 4px 9px;
       }
       #custom-power:hover {
         background: @red;
