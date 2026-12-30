@@ -98,6 +98,8 @@ let
     (exec "XF86AudioPrev" "${playerctl} previous")
   ];
 
+  busctl = "${pkgs.systemd}/bin/busctl";
+
   autostart = [
     "waybar"
     "pypr"  # pyprland daemon
@@ -115,6 +117,20 @@ let
   );
   keybinds-script = pkgs.writeShellScriptBin "hypr-keybinds" ''
     wofi --show dmenu --allow-markup -p "Hyprland Keybindings" < ${keybinds-list}
+  '';
+
+  # Waybar's bars never look again for a tray icon they have lost, so announce
+  # the registered ones again. Twice, in case the first is too early at login.
+  tray-refresh = pkgs.writeShellScript "tray-refresh" ''
+    watcher="org.kde.StatusNotifierWatcher /StatusNotifierWatcher org.kde.StatusNotifierWatcher"
+    for delay in 3 12; do
+      sleep "$delay"
+      ${busctl} --user --json=short get-property $watcher RegisteredStatusNotifierItems \
+        | ${pkgs.jq}/bin/jq -r '.data[]' \
+        | while read -r item; do
+            ${busctl} --user call $watcher RegisterStatusNotifierItem s "$item"
+          done
+    done
   '';
 
 in
@@ -212,6 +228,9 @@ in
       hl.on("hyprland.start", function()
       ${lib.concatMapStringsSep "\n" (cmd: "  hl.exec_cmd(${toLua cmd})") autostart}
       end)
+      for _, event in ipairs({ "hyprland.start", "monitor.added", "monitor.removed" }) do
+        hl.on(event, function() hl.exec_cmd("${tray-refresh}") end)
+      end
     '';
   };
 
