@@ -70,7 +70,7 @@
         "custom/network-menu" = {
           "format" = "󰛳";
           "tooltip" = false;
-          "on-click" = "pkill -f '[-]p Networks' || flock -n -o \"$XDG_RUNTIME_DIR/network-menu.lock\" networkmanager_dmenu";
+          "on-click" = "pkill -f '[-]p Networks' || pgrep networkmanager || networkmanager_dmenu";
         };
 
         "cpu" = {
