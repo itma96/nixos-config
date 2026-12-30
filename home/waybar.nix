@@ -13,7 +13,7 @@
         reload_style_on_change = true;
         modules-left = [ "hyprland/workspaces" "mpris" ];
         modules-center = [ "hyprland/window" ];
-        modules-right = [ "backlight" "pulseaudio" "network" "cpu" "memory" "temperature" "battery" "custom/keyboard-layout" "clock" "tray" "custom/power" ];
+        modules-right = [ "backlight" "pulseaudio" "cpu" "memory" "temperature" "network" "custom/network-menu" "tray" "battery" "custom/keyboard-layout" "clock" "custom/power" ];
 
         "hyprland/workspaces" = {
           "format" = "{id}";
@@ -65,27 +65,28 @@
           "format-ethernet" = "󰈀";
           "format-disconnected" = "󰌙";
           "tooltip-format" = "{ifname}: {essid} via {gwaddr}";
-          "on-click" = "nm-connection-editor";  # open the NetworkManager GUI
+        };
+
+        "custom/network-menu" = {
+          "format" = "󰛳";
+          "tooltip" = false;
+          "on-click" = "pkill -f '[-]p Networks' || pgrep networkmanager || networkmanager_dmenu";
         };
 
         "cpu" = {
-          "format" = "󰻠 {usage}%";
+          "format" = "󰍛 {usage}%";
           "interval" = 5;
           "tooltip" = true;
           "on-click" = "kitty -e btop";
         };
 
         "memory" = {
-          "format" = "󰍛 {}%";
+          "format" = "  {}%";
           "interval" = 10;
           "tooltip" = true;
           "on-click" = "kitty -e bash -c 'free -h; read'";
         };
 
-        # Native temperature module (replaces the old waybar-temps script).
-        # hwmon-path-abs pins the coretemp sensor by its stable platform path;
-        # bare hwmonN indices shuffle between boots. `find-temp-sensors` helps
-        # locate the equivalent path on other hardware.
         "temperature" = {
           "hwmon-path-abs" = "/sys/devices/platform/coretemp.0/hwmon";
           "input-filename" = "temp1_input";
@@ -110,10 +111,6 @@
         };
 
         "custom/keyboard-layout" = {
-          # hyprland/language can't resolve {short} on NixOS (empty "..." label)
-          # and can't show a flag, so compute the label ourselves. on-click
-          # cycles the layout and signals waybar to refresh instantly; interval
-          # is just a safety-net resync.
           "exec" = "kb-layout";
           "interval" = 30;
           "signal" = 8;
@@ -123,7 +120,7 @@
         };
 
         "clock" = {
-          "format" = " {:%H:%M}";
+          "format" = "{:%I:%M %p}";
           "tooltip-format" = "<big>{:%A, %d %B %Y}</big>\n<tt><small>{calendar}</small></tt>";
           "calendar" = {
             "mode" = "year";
@@ -143,6 +140,7 @@
         "tray" = {
           "icon-size" = 16;
           "spacing" = 10;
+          "ignore-list" = [ "nm-applet" ];  # custom/network-menu replaces it
         };
 
         "custom/power" = {
@@ -192,12 +190,16 @@
 
       #cpu, #memory, #temperature, #pulseaudio,
       #network, #clock, #mpris, #custom-keyboard-layout,
-      #backlight, #battery, #custom-power {
+      #backlight, #battery, #custom-network-menu, #custom-power {
         padding: 4px 10px;
         margin: 4px 3px;
         background: @surface0;
         color: @text;
         border-radius: 4px;
+      }
+
+      #custom-network-menu {
+        padding: 4px 22px 4px 18px;
       }
 
       #battery.charging {
@@ -214,6 +216,7 @@
 
       #custom-power {
         color: @red;
+        padding: 4px 11px 4px 9px;
       }
       #custom-power:hover {
         background: @red;
