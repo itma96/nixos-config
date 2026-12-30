@@ -1,21 +1,8 @@
 { lib, pkgs, ... }:
 
-let
-  # Cancelling the password box must not connect with an empty password, and
-  # pinentry escapes some characters in what it returns.
-  networkmanager-dmenu = pkgs.networkmanager_dmenu.overrideAttrs (old: {
-    postPatch = (old.postPatch or "") + ''
-      substituteInPlace networkmanager_dmenu \
-        --replace-fail 'set_new_connection(nm_ap, password, adapter)' \
-          'if sec == "--" or password: set_new_connection(nm_ap, password, adapter)' \
-        --replace-fail 'pin = res[0].split("D ")[1]' \
-          'pin = __import__("urllib.parse").parse.unquote(res[0][2:])'
-    '';
-  });
-in
 {
   # Network menu, opened from Waybar's network button.
-  home.packages = [ networkmanager-dmenu ];
+  home.packages = [ pkgs.networkmanager_dmenu ];
   xdg.configFile."networkmanager-dmenu/config.ini".text = lib.generators.toINI { } {
     dmenu = {
       dmenu_command = "wofi --insensitive --lines 12 --define single_click=true";
