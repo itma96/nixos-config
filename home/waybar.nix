@@ -208,7 +208,7 @@
       }
 
       #custom-network-menu {
-        padding: 4px 20px;
+        padding: 4px 22px 4px 18px;
       }
 
       #battery.charging {
