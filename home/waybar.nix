@@ -70,18 +70,19 @@
         "custom/network-menu" = {
           "format" = "󰛳";
           "tooltip" = false;
-          "on-click" = "networkmanager_dmenu";
+          # A second click closes the menu; flock stops quick clicks stacking it.
+          "on-click" = "pkill -f '[-]p Networks' || flock -n -o \"$XDG_RUNTIME_DIR/network-menu.lock\" networkmanager_dmenu";
         };
 
         "cpu" = {
-          "format" = "󰻠 {usage}%";
+          "format" = "󰍛 {usage}%";
           "interval" = 5;
           "tooltip" = true;
           "on-click" = "kitty -e btop";
         };
 
         "memory" = {
-          "format" = "󰍛 {}%";
+          "format" = "  {}%";
           "interval" = 10;
           "tooltip" = true;
           "on-click" = "kitty -e bash -c 'free -h; read'";
@@ -204,6 +205,10 @@
         background: @surface0;
         color: @text;
         border-radius: 4px;
+      }
+
+      #custom-network-menu {
+        padding: 4px 20px;
       }
 
       #battery.charging {
