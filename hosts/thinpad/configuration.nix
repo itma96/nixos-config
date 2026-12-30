@@ -29,8 +29,8 @@
     };
   };
   services.thermald.enable = true;
-  security.polkit.enablePkexecWrapper = true; # GParted uses pkexec
   powerManagement.enable = true;
+  security.polkit.enablePkexecWrapper = true;
 
   home-manager.users.${config.user.username} = {
     # Enable the graphical Polkit authentication agent.
