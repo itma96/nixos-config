@@ -5,10 +5,11 @@
   home.packages = [ pkgs.networkmanager_dmenu ];
   xdg.configFile."networkmanager-dmenu/config.ini".text = lib.generators.toINI { } {
     dmenu = {
-      dmenu_command = "wofi --insensitive --lines 12";
+      dmenu_command = "wofi --insensitive --lines 12 --define single_click=true";
       active_chars = "✓";
+      # A real password window, with a title and OK/Cancel.
+      pinentry = "${pkgs.pinentry-qt}/bin/pinentry-qt";
     };
-    dmenu_passphrase.obscure = true;
     editor.terminal = "kitty";
   };
 
