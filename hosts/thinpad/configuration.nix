@@ -29,6 +29,7 @@
     };
   };
   services.thermald.enable = true;
+  security.polkit.enablePkexecWrapper = true; # GParted uses pkexec
   powerManagement.enable = true;
 
   # --- Audio: prefer built-in audio ---
