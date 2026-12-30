@@ -32,6 +32,13 @@
   powerManagement.enable = true;
   security.polkit.enablePkexecWrapper = true;
 
+  # Second drive (M.2 SSD)
+  fileSystems."/mnt/data" = {
+    device = "/dev/disk/by-label/data";
+    fsType = "ext4";
+    options = [ "nofail" "x-systemd.device-timeout=5s" ];
+  };
+
   home-manager.users.${config.user.username} = {
     # Enable the graphical Polkit authentication agent.
     services.hyprpolkitagent.enable = true;
