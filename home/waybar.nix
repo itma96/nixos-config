@@ -70,7 +70,6 @@
         "custom/network-menu" = {
           "format" = "󰛳";
           "tooltip" = false;
-          # A second click closes the menu; flock stops quick clicks stacking it.
           "on-click" = "pkill -f '[-]p Networks' || flock -n -o \"$XDG_RUNTIME_DIR/network-menu.lock\" networkmanager_dmenu";
         };
 
@@ -88,10 +87,6 @@
           "on-click" = "kitty -e bash -c 'free -h; read'";
         };
 
-        # Native temperature module (replaces the old waybar-temps script).
-        # hwmon-path-abs pins the coretemp sensor by its stable platform path;
-        # bare hwmonN indices shuffle between boots. `find-temp-sensors` helps
-        # locate the equivalent path on other hardware.
         "temperature" = {
           "hwmon-path-abs" = "/sys/devices/platform/coretemp.0/hwmon";
           "input-filename" = "temp1_input";
@@ -116,10 +111,6 @@
         };
 
         "custom/keyboard-layout" = {
-          # hyprland/language can't resolve {short} on NixOS (empty "..." label)
-          # and can't show a flag, so compute the label ourselves. on-click
-          # cycles the layout and signals waybar to refresh instantly; interval
-          # is just a safety-net resync.
           "exec" = "kb-layout";
           "interval" = 30;
           "signal" = 8;
