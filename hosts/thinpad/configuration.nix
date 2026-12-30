@@ -34,6 +34,9 @@
   # --- Audio: prefer built-in audio ---
   # Give PCI (built-in) audio higher priority so it's always the default.
   home-manager.users.${config.user.username} = {
+    # Shows the password prompt that GParted needs.
+    services.hyprpolkitagent.enable = true;
+
     xdg.configFile."wireplumber/wireplumber.conf.d/50-prefer-builtin-audio.conf".text = ''
       monitor.alsa.rules = [
         {
