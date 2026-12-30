@@ -13,7 +13,7 @@
         reload_style_on_change = true;
         modules-left = [ "hyprland/workspaces" "mpris" ];
         modules-center = [ "hyprland/window" ];
-        modules-right = [ "backlight" "pulseaudio" "network" "cpu" "memory" "temperature" "battery" "custom/keyboard-layout" "clock" "tray" "custom/power" ];
+        modules-right = [ "backlight" "pulseaudio" "cpu" "memory" "temperature" "network" "custom/network-menu" "tray" "battery" "custom/keyboard-layout" "clock" "custom/power" ];
 
         "hyprland/workspaces" = {
           "format" = "{id}";
@@ -65,8 +65,12 @@
           "format-ethernet" = "󰈀";
           "format-disconnected" = "󰌙";
           "tooltip-format" = "{ifname}: {essid} via {gwaddr}";
+        };
+
+        "custom/network-menu" = {
+          "format" = "󰛳";
+          "tooltip" = false;
           "on-click" = "networkmanager_dmenu";
-          "on-click-right" = "nm-connection-editor";  # open the NetworkManager GUI
         };
 
         "cpu" = {
@@ -193,7 +197,7 @@
 
       #cpu, #memory, #temperature, #pulseaudio,
       #network, #clock, #mpris, #custom-keyboard-layout,
-      #backlight, #battery, #custom-power {
+      #backlight, #battery, #custom-network-menu, #custom-power {
         padding: 4px 10px;
         margin: 4px 3px;
         background: @surface0;

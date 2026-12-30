@@ -1,7 +1,7 @@
 { lib, pkgs, ... }:
 
 {
-  # Network menu, opened from Waybar's network module.
+  # Network menu, opened from Waybar's network button.
   home.packages = [ pkgs.networkmanager_dmenu ];
   xdg.configFile."networkmanager-dmenu/config.ini".text = lib.generators.toINI { } {
     dmenu = {

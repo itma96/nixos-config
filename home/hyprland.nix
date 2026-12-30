@@ -101,7 +101,7 @@ let
   autostart = [
     "waybar"
     "pypr"  # pyprland daemon
-    "nm-applet --indicator"  # NetworkManager tray applet (wifi picker)
+    "nm-applet"  # Asks for network passwords; no tray icon without --indicator
     "blueman-applet"  # Bluetooth tray applet
     "awww-daemon"  # Start awww wallpaper daemon
     "wallpaper-rotate"  # Set random wallpaper at startup
