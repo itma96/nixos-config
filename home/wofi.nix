@@ -1,6 +1,17 @@
-_:
+{ lib, pkgs, ... }:
 
 {
+  # Network menu, opened from Waybar's network module.
+  home.packages = [ pkgs.networkmanager_dmenu ];
+  xdg.configFile."networkmanager-dmenu/config.ini".text = lib.generators.toINI { } {
+    dmenu = {
+      dmenu_command = "wofi --insensitive --lines 12";
+      active_chars = "✓";
+    };
+    dmenu_passphrase.obscure = true;
+    editor.terminal = "kitty";
+  };
+
   programs.wofi = {
     enable = true;
     # Minimal custom styling - using official Catppuccin Mocha colors
