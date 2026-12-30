@@ -1,5 +1,5 @@
 # configuration.nix - Lenovo ThinkPad T450s
-{ config, ... }:
+{ config, lib, ... }:
 
 {
   imports = [
@@ -31,9 +31,15 @@
   services.thermald.enable = true;
   powerManagement.enable = true;
 
-  # --- Audio: prefer built-in audio ---
-  # Give PCI (built-in) audio higher priority so it's always the default.
   home-manager.users.${config.user.username} = {
+    # --- Displays: external monitors go to the left of the laptop screen ---
+    wayland.windowManager.hyprland.settings.monitor = lib.mkForce [
+      { output = "eDP-1"; mode = "preferred"; position = "0x0"; scale = 1; }
+      { output = ""; mode = "preferred"; position = "auto-left"; scale = 1; }
+    ];
+
+    # --- Audio: prefer built-in audio ---
+    # Give PCI (built-in) audio higher priority so it's always the default.
     xdg.configFile."wireplumber/wireplumber.conf.d/50-prefer-builtin-audio.conf".text = ''
       monitor.alsa.rules = [
         {
