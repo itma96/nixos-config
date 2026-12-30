@@ -32,12 +32,11 @@
   security.polkit.enablePkexecWrapper = true; # GParted uses pkexec
   powerManagement.enable = true;
 
-  # --- Audio: prefer built-in audio ---
-  # Give PCI (built-in) audio higher priority so it's always the default.
   home-manager.users.${config.user.username} = {
-    # Shows the password prompt that GParted needs.
+    # Enable the graphical Polkit authentication agent.
     services.hyprpolkitagent.enable = true;
 
+    # Give PCI (built-in) audio higher priority so it's always the default.
     xdg.configFile."wireplumber/wireplumber.conf.d/50-prefer-builtin-audio.conf".text = ''
       monitor.alsa.rules = [
         {
