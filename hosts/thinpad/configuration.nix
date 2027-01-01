@@ -20,6 +20,9 @@
     settings = {
       CPU_SCALING_GOVERNOR_ON_AC = "performance";
       CPU_SCALING_GOVERNOR_ON_BAT = "powersave";
+      # powersave stays at the minimum speed: 1.4 GHz on battery (values in kHz).
+      CPU_SCALING_MIN_FREQ_ON_AC = 500000;
+      CPU_SCALING_MIN_FREQ_ON_BAT = 1400000;
       # Two batteries: BAT0 internal, BAT1 removable.
       # Battery longevity: stop charging at 80%, resume below 75%.
       START_CHARGE_THRESH_BAT0 = 75;
